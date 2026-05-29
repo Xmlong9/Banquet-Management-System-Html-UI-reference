@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>销售效能看板 - 旺客来</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F8F9FB;
+            padding: 16px;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .app-shadow {
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+        }
+
+        .menu-active {
+            background-color: #F0F4FF;
+            color: #3B82F6;
+        }
+        .menu-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 3px;
+            background-color: #3B82F6;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* AI 渐变边框卡片 */
+        .ai-border-gradient {
+            position: relative;
+            background: white;
+            background-clip: padding-box;
+            border: 1px solid transparent;
+            border-radius: 1rem;
+        }
+        .ai-border-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            z-index: -1;
+            margin: -1px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, #8B5CF6, #3B82F6, #EC4899);
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+    <div class="bg-white w-full h-full rounded-[24px] app-shadow flex overflow-hidden border border-gray-100/50">
+
+        <!-- Sidebar (Standard) -->
+        <aside class="w-[256px] bg-white border-r border-gray-100 flex flex-col h-full flex-shrink-0 z-20">
+            <!-- Logo Area -->
+            <div class="h-[72px] flex items-center px-6 border-b border-gray-50 mb-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-lg mr-3 flex items-center justify-center">
+                    <i class="ph-fill ph-storefront text-gray-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base leading-tight tracking-wide">旺客来</h1>
+                    <p class="text-xs text-blue-600 font-semibold tracking-wider mt-0.5">智能宴会专家</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto hide-scrollbar">
+                <a href="dashboard.html" class="menu-active relative flex items-center px-4 py-3 rounded-xl font-medium group transition-all">
+                    <i class="ph-fill ph-squares-four text-xl mr-3 "></i>
+                    <span class="text-[15px]">首页看板</span>
+                </a>
+                <a href="ai-assistant.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-robot text-xl mr-3 "></i>
+                    <span class="text-[15px]">AI经营助手</span>
+                </a>
+                
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-leads', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-waves text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">客资管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-leads"></i>
+                    </button>
+                    <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            公海池
+                        </a>
+                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            线索客资
+                        </a>
+                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            销售机会
+                        </a>
+                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            商机复盘池
+                        </a>
+                    </div>
+                </div>
+
+                <a href="schedule-board.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-calendar-blank text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">档期看板</span>
+                </a>
+
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-orders', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-file-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">订单管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-orders"></i>
+                    </button>
+                    <div id="submenu-orders" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="orders.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            订单列表
+                        </a>
+                        <a href="contracts.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            合同管理
+                        </a>
+                        <a href="deposits.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            定金管理
+                        </a>
+                    </div>
+                </div>
+
+                <a href="eo-preparation.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-clipboard-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">EO筹备</span>
+                </a>
+                <a href="banquet-execution.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-play-circle text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">宴会执行</span>
+                </a>
+                <a href="customer-feedback.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">客户回访</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">财务管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-storefront text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">门店管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-users-three text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">团队管理</span>
+                </a>
+                
+                <div class="mt-2" id="nav-ai-sales">
+                    <button onclick="toggleSubmenu('submenu-ai-sales', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-headset text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">AI销售训练</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-ai-sales"></i>
+                    </button>
+                    <div id="submenu-ai-sales" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="ai-sales-qa.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI销售质检
+                        </a>
+                        <a href="ai-simulation-training.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI模拟训练
+                        </a>
+                    </div>
+                </div>
+
+                <div class="h-px bg-gray-100 my-2 mx-4"></div>
+
+                <a href="knowledge-base.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-book-open-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">知识库</span>
+                </a>
+
+                <a href="system-settings.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-gear text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative bg-[#F4F5F7]">
+            
+            <!-- Header -->
+            <header class="h-[72px] bg-white border-b border-gray-100 flex items-center justify-between px-8 flex-shrink-0 z-10 shadow-sm">
+                <div class="flex items-center">
+                    <a href="dashboard.html" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 mr-4 transition-colors">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </a>
+                    <h2 class="text-lg font-bold text-gray-900">销售效能分析</h2>
+                </div>
+                
+                <!-- Role Toggle for Demo -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200">
+                        <span class="text-[11px] text-gray-400 px-2 font-medium">模拟视角:</span>
+                        <button onclick="switchRole('personal')" id="btn-role-personal" class="px-3 py-1 bg-white text-gray-800 text-[13px] font-bold rounded shadow-sm transition-colors">个人销售</button>
+                        <button onclick="switchRole('manager')" id="btn-role-manager" class="px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium rounded transition-colors">销售经理</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-6 hide-scrollbar relative">
+                
+                <!-- ========================================== -->
+                <!-- VIEW 1: 个人销售维度 (Personal View) -->
+                <!-- ========================================== -->
+                <div id="view-personal" class="max-w-[1200px] mx-auto space-y-6 transition-opacity duration-300">
+                    
+                    <div class="grid grid-cols-3 gap-6">
+                        <!-- Left Column: Profile & Radar -->
+                        <div class="col-span-1 space-y-6">
+                            <!-- Profile Card -->
+                            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col items-center relative overflow-hidden">
+                                <div class="absolute top-0 left-0 right-0 h-20 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                                <div class="w-20 h-20 rounded-full bg-white p-1 relative mt-6 mb-3 shadow-md">
+                                    <div class="w-full h-full rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl font-bold border-2 border-white">
+                                        张
+                                    </div>
+                                    <div class="absolute bottom-0 right-0 w-6 h-6 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px]" title="门店销冠">
+                                        <i class="ph-fill ph-crown"></i>
+                                    </div>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-1">张伟</h3>
+                                <p class="text-[13px] text-gray-500 mb-5">门店直销组 · 高级销售</p>
+                                
+                                <div class="w-full grid grid-cols-2 gap-4 text-center border-t border-gray-100 pt-5">
+                                    <div>
+                                        <div class="text-[24px] font-bold text-gray-900 leading-none mb-1">92<span class="text-[12px] text-gray-400 font-normal">分</span></div>
+                                        <div class="text-[12px] text-gray-500">综合效能评分</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[24px] font-bold text-blue-600 leading-none mb-1">45<span class="text-[12px] text-blue-400 font-normal">%</span></div>
+                                        <div class="text-[12px] text-gray-500">当月客资转化率</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Radar Chart Card -->
+                            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+                                <h4 class="text-[15px] font-bold text-gray-900 mb-4 flex items-center">
+                                    <i class="ph-fill ph-chart-polar text-blue-500 mr-2 text-lg"></i>能力维度诊断
+                                </h4>
+                                <div class="w-full h-[280px]" id="radarChart"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: AI Analysis & Tasks & Scripts -->
+                        <div class="col-span-2 space-y-6">
+                            
+                            <!-- AI Sales Analysis Card -->
+                            <div class="ai-border-gradient p-6 shadow-md relative overflow-hidden group">
+                                <div class="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-700">
+                                    <i class="ph-fill ph-sparkle text-[120px] text-purple-600"></i>
+                                </div>
+                                <div class="relative z-10">
+                                    <h4 class="text-[16px] font-bold text-gray-900 mb-3 flex items-center">
+                                        <i class="ph-fill ph-magic-wand text-purple-500 mr-2 text-xl"></i>AI 销售教练洞察
+                                    </h4>
+                                    <div class="bg-purple-50/50 rounded-xl p-4 text-[13px] text-gray-700 leading-relaxed mb-4 border border-purple-100">
+                                        <p class="mb-2">基于您本月 <strong class="text-purple-700">42通</strong> 录音及 <strong class="text-purple-700">18次</strong> 客户回访分析：</p>
+                                        <ul class="list-disc pl-5 space-y-1.5 text-gray-600">
+                                            <li><span class="text-emerald-600 font-medium">优势：</span>您的<strong class="text-gray-800">服务态度</strong>和<strong class="text-gray-800">破冰能力</strong>表现极佳，客户回访好评率高达 95%。</li>
+                                            <li><span class="text-orange-600 font-medium">短板：</span>在<strong class="text-gray-800">高客单价逼单</strong>环节，平均犹豫时长超过行业均值 3 分钟。录音显示，当客户提及“需要和家人商量”时，您缺乏有效的价值重塑引导，导致商机流失率偏高。</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between border-t border-purple-100 pt-4 mt-2">
+                                        <div class="text-[13px] font-medium text-gray-800 flex items-center">
+                                            <i class="ph-fill ph-target text-orange-500 mr-1.5 text-lg"></i>核心改进方向：逼单与异议处理
+                                        </div>
+                                        <button class="text-[12px] bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1.5 rounded-lg font-medium transition-colors">
+                                            生成专属提升计划
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-6">
+                                <!-- 待改进事项 -->
+                                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col h-[320px]">
+                                    <h4 class="text-[15px] font-bold text-gray-900 mb-4 flex items-center">
+                                        <i class="ph-fill ph-clipboard-text text-orange-500 mr-2 text-lg"></i>近期待改进事项
+                                    </h4>
+                                    <div class="flex-1 overflow-y-auto space-y-3 hide-scrollbar pr-1">
+                                        <label class="flex items-start p-3 bg-gray-50 rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors group">
+                                            <input type="checkbox" class="mt-0.5 w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 mr-3">
+                                            <div>
+                                                <span class="text-[13px] font-medium text-gray-800 block mb-1 group-hover:text-blue-600 transition-colors">参加《高客单价逼单技巧》内部培训</span>
+                                                <span class="text-[11px] text-gray-500">建议在本周五前完成课程视频学习。</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-start p-3 bg-gray-50 rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors group">
+                                            <input type="checkbox" class="mt-0.5 w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 mr-3">
+                                            <div>
+                                                <span class="text-[13px] font-medium text-gray-800 block mb-1 group-hover:text-blue-600 transition-colors">使用 AI 对练完成 3 次“异议处理”模拟</span>
+                                                <span class="text-[11px] text-gray-500">进入 AI 销售训练模块，完成指定场景练习。</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-start p-3 bg-gray-50 rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors group">
+                                            <input type="checkbox" class="mt-0.5 w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 mr-3" checked>
+                                            <div>
+                                                <span class="text-[13px] font-medium text-gray-400 line-through block mb-1">梳理本月流失商机的共同特征</span>
+                                                <span class="text-[11px] text-gray-400 line-through">已完成复盘报告提交。</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- 个人话术库 -->
+                                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col h-[320px]">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="text-[15px] font-bold text-gray-900 flex items-center">
+                                            <i class="ph-fill ph-chat-teardrop-text text-emerald-500 mr-2 text-lg"></i>AI 推荐话术库
+                                        </h4>
+                                        <span class="text-[11px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded font-medium">针对性推送</span>
+                                    </div>
+                                    <div class="flex-1 overflow-y-auto space-y-3 hide-scrollbar pr-1">
+                                        
+                                        <!-- Script Card -->
+                                        <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 hover:border-emerald-200 transition-colors relative group">
+                                            <div class="flex justify-between items-center mb-1.5">
+                                                <span class="text-[12px] font-bold text-emerald-800">应对“我要和家人商量一下”</span>
+                                                <button class="text-gray-400 hover:text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-bold ph-copy"></i></button>
+                                            </div>
+                                            <p class="text-[12px] text-gray-600 leading-relaxed">“太理解您了，婚姻大事确实需要家人一起定夺。您看这样可以吗？为了避免好档期被别人定走，我今天先用主管权限给您申请一个‘48小时免费锁档’，您这两天带家人一起来店里看看……”</p>
+                                        </div>
+
+                                        <!-- Script Card -->
+                                        <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 hover:border-emerald-200 transition-colors relative group">
+                                            <div class="flex justify-between items-center mb-1.5">
+                                                <span class="text-[12px] font-bold text-emerald-800">塑造高客单价价值</span>
+                                                <button class="text-gray-400 hover:text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-bold ph-copy"></i></button>
+                                            </div>
+                                            <p class="text-[12px] text-gray-600 leading-relaxed">“这款 3999 的套餐虽然超出了您原本 3000 的预算，但它额外包含了星级主厨的招牌龙虾和全场定制鲜花布置。算下来单桌只多了几百块，但给宾客的体验和面子是完全不一样的级别……”</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 2: 管理维度 (Manager/Team View) -->
+                <!-- ========================================== -->
+                <div id="view-manager" class="hidden max-w-[1200px] mx-auto space-y-6 transition-opacity duration-300">
+                    
+                    <!-- Filters & Overview -->
+                    <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <label class="text-[13px] text-gray-500 font-medium">区域/门店:</label>
+                                <select class="border border-gray-200 rounded-lg text-[13px] text-gray-800 px-3 py-1.5 bg-gray-50 shadow-sm outline-none hover:border-gray-300 focus:bg-white font-medium">
+                                    <option>旺客来1号店 (杭州)</option>
+                                    <option>旺客来2号店 (杭州)</option>
+                                    <option>全集团视角</option>
+                                </select>
+                            </div>
+                            <div class="w-px h-5 bg-gray-200"></div>
+                            <div class="flex items-center space-x-2">
+                                <label class="text-[13px] text-gray-500 font-medium">时间维度:</label>
+                                <select class="border border-gray-200 rounded-lg text-[13px] text-gray-800 px-3 py-1.5 bg-gray-50 shadow-sm outline-none hover:border-gray-300 focus:bg-white font-medium">
+                                    <option>本月</option>
+                                    <option>上月</option>
+                                    <option>本季度</option>
+                                </select>
+                            </div>
+                            <div class="w-px h-5 bg-gray-200"></div>
+                            <div class="flex items-center space-x-2">
+                                <label class="text-[13px] text-gray-500 font-medium">排序方式:</label>
+                                <select class="border border-gray-200 rounded-lg text-[13px] text-gray-800 px-3 py-1.5 bg-gray-50 shadow-sm outline-none hover:border-gray-300 focus:bg-white font-medium">
+                                    <option>综合评分</option>
+                                    <option>业绩达成</option>
+                                    <option>AI录音质检</option>
+                                    <option>客户回访</option>
+                                </select>
+                                <select class="border border-gray-200 rounded-lg text-[13px] text-gray-800 px-3 py-1.5 bg-gray-50 shadow-sm outline-none hover:border-gray-300 focus:bg-white font-medium">
+                                    <option>由高到低</option>
+                                    <option>由低到高</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-6">
+                            <div class="text-right">
+                                <p class="text-[11px] text-gray-400 font-medium uppercase tracking-wider mb-0.5">团队平均效能分</p>
+                                <p class="text-xl font-bold text-blue-600 leading-none">84.5</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[11px] text-gray-400 font-medium uppercase tracking-wider mb-0.5">当月销冠</p>
+                                <div class="flex items-center">
+                                    <div class="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[9px] font-bold mr-1.5">张</div>
+                                    <span class="text-[14px] font-bold text-gray-800">张伟</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team Performance List -->
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-50/80 border-b border-gray-100">
+                                <tr>
+                                    <th class="py-3 px-6 text-[12px] font-semibold text-gray-500 w-48">销售人员</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500 w-24">综合评分</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500 w-32">AI录音质检</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500 w-32">客户回访</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500 w-32">业绩达成</th>
+                                    <th class="py-3 px-6 text-[12px] font-semibold text-gray-500">AI 管理建议</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50 text-[13px]">
+                                <!-- Rep Row 1 -->
+                                <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openRepDetail('张伟')">
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[12px] font-bold mr-3 border-2 border-white shadow-sm relative">
+                                                张
+                                                <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border border-white flex items-center justify-center text-white text-[8px]"><i class="ph-fill ph-crown"></i></div>
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">张伟</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">高级销售</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="text-[16px] font-bold text-emerald-600">92</div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-purple-500 h-full rounded-full" style="width: 95%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">95</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-orange-400 h-full rounded-full" style="width: 98%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">4.9</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-blue-500 h-full rounded-full" style="width: 80%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">80%</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-start">
+                                            <i class="ph-fill ph-lightbulb text-blue-500 mt-0.5 mr-2"></i>
+                                            <p class="text-[12px] text-gray-600 line-clamp-2">服务极佳，高客单价逼单稍弱。建议安排参与《高端逼单技巧》培训，有望进一步突破业绩上限。</p>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Rep Row 2 -->
+                                <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openRepDetail('王强')">
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-[12px] font-bold mr-3 border-2 border-white shadow-sm">王</div>
+                                            <div>
+                                                <div class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">王强</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">一线销售</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="text-[16px] font-bold text-blue-600">85</div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-purple-500 h-full rounded-full" style="width: 88%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">88</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-orange-400 h-full rounded-full" style="width: 90%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">4.5</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-blue-500 h-full rounded-full" style="width: 75%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">75%</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-start">
+                                            <i class="ph-fill ph-trend-up text-blue-500 mt-0.5 mr-2"></i>
+                                            <p class="text-[12px] text-gray-600 line-clamp-2">各项指标均衡，近期大单转化率有所提升。建议分配更多 A 级客资以加速业绩产出，具备晋升潜力。</p>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Rep Row 3 -->
+                                <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openRepDetail('李娜')">
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 text-[12px] font-bold mr-3 border-2 border-white shadow-sm">李</div>
+                                            <div>
+                                                <div class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">李娜</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">一线销售</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="text-[16px] font-bold text-orange-600">78</div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-purple-500 h-full rounded-full" style="width: 75%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">75</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-orange-400 h-full rounded-full" style="width: 84%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">4.2</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-16 bg-gray-100 rounded-full h-1.5"><div class="bg-blue-500 h-full rounded-full" style="width: 65%"></div></div>
+                                            <span class="text-[12px] font-medium text-gray-700">65%</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-start">
+                                            <i class="ph-fill ph-warning-circle text-orange-500 mt-0.5 mr-2"></i>
+                                            <p class="text-[12px] text-gray-600 line-clamp-2">近期录音显示破冰环节生硬，客资首次建联流失率上升12%。建议主管进行1对1话术辅导和心态干预。</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- 销售画像抽屉 (Sales Rep Drawer) -->
+    <div id="rep-detail-overlay" class="fixed inset-0 bg-gray-900/30 z-40 hidden transition-opacity opacity-0 duration-300" onclick="closeRepDetail()"></div>
+    
+    <div id="rep-detail-drawer" class="fixed top-0 right-0 h-full w-[480px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-6 py-5 border-b border-gray-100 flex items-start justify-between bg-gray-50/80">
+            <div class="flex items-center">
+                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xl font-bold mr-4 border-2 border-white shadow-sm relative">
+                    <span id="drawer-rep-avatar">张</span>
+                    <div id="drawer-rep-crown" class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px]"><i class="ph-fill ph-crown"></i></div>
+                </div>
+                <div>
+                    <h3 id="drawer-rep-name" class="text-lg font-bold text-gray-900">张伟</h3>
+                    <p id="drawer-rep-role" class="text-[13px] text-gray-500 mt-0.5">高级销售 · 门店直销组</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="reEvaluateRep()" class="flex items-center text-[12px] bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-blue-600 px-3 py-1.5 rounded-lg shadow-sm font-medium transition-colors group">
+                    <i class="ph-bold ph-arrows-clockwise mr-1.5 text-gray-400 group-hover:text-blue-500" id="icon-reevaluate"></i>
+                    重新评估
+                </button>
+                <button onclick="closeRepDetail()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-200 p-1.5 rounded-lg transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Drawer Body -->
+        <div class="flex-1 overflow-y-auto p-6 hide-scrollbar space-y-6 bg-white">
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center">
+                    <div class="text-[11px] text-gray-500 mb-1">综合评分</div>
+                    <div class="text-xl font-bold text-gray-900" id="drawer-rep-score">92</div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center">
+                    <div class="text-[11px] text-gray-500 mb-1">当月业绩完成率</div>
+                    <div class="text-xl font-bold text-gray-900" id="drawer-rep-achieve">80%</div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center">
+                    <div class="text-[11px] text-gray-500 mb-1">客资转化率</div>
+                    <div class="text-xl font-bold text-blue-600" id="drawer-rep-convert">45%</div>
+                </div>
+            </div>
+
+            <!-- Radar Chart -->
+            <div class="rounded-xl border border-gray-100 shadow-sm p-4">
+                <h4 class="text-[14px] font-bold text-gray-900 mb-2 flex items-center">
+                    <i class="ph-fill ph-chart-polar text-blue-500 mr-2 text-lg"></i>能力评估画像
+                </h4>
+                <div id="drawerRadarChart" class="w-full h-[220px]"></div>
+            </div>
+
+            <!-- AI Coach Insight -->
+            <div class="ai-border-gradient p-5 shadow-sm relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-2 opacity-10 transform translate-x-2 -translate-y-2 group-hover:scale-110 transition-transform duration-700">
+                    <i class="ph-fill ph-sparkle text-[80px] text-purple-600"></i>
+                </div>
+                <div class="relative z-10">
+                    <h4 class="text-[14px] font-bold text-gray-900 mb-3 flex items-center">
+                        <i class="ph-fill ph-magic-wand text-purple-500 mr-2 text-lg"></i>AI 管理干预建议
+                    </h4>
+                    <p class="text-[13px] text-gray-700 leading-relaxed bg-white/70 p-3 rounded-lg border border-purple-100/50" id="drawer-rep-ai">
+                        服务极佳，高客单价逼单稍弱。建议安排参与《高端逼单技巧》培训，有望进一步突破业绩上限。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Recent Tasks / Interventions -->
+            <div class="rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
+                    <h4 class="text-[13px] font-bold text-gray-900 flex items-center">
+                        <i class="ph-fill ph-clipboard-text text-orange-500 mr-1.5 text-lg"></i>待跟进/改进任务
+                    </h4>
+                    <button class="text-[12px] text-blue-600 hover:text-blue-700 font-medium">指派任务</button>
+                </div>
+                <div class="p-2 space-y-1" id="drawer-rep-tasks">
+                    <!-- Dynamic Tasks -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmenu(id, btn) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 视角切换逻辑
+        function switchRole(role) {
+            const btnPersonal = document.getElementById('btn-role-personal');
+            const btnManager = document.getElementById('btn-role-manager');
+            const viewPersonal = document.getElementById('view-personal');
+            const viewManager = document.getElementById('view-manager');
+
+            // Reset buttons
+            btnPersonal.className = 'px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium rounded transition-colors';
+            btnManager.className = 'px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium rounded transition-colors';
+            
+            // Hide views
+            viewPersonal.classList.add('hidden');
+            viewManager.classList.add('hidden');
+
+            // Active classes
+            const activeBtnClass = 'px-3 py-1 bg-white text-gray-800 text-[13px] font-bold rounded shadow-sm transition-colors';
+
+            if (role === 'personal') {
+                btnPersonal.className = activeBtnClass;
+                viewPersonal.classList.remove('hidden');
+                // Re-render chart to ensure correct size after unhiding
+                if(radarChart) radarChart.resize();
+            } else {
+                btnManager.className = activeBtnClass;
+                viewManager.classList.remove('hidden');
+            }
+        }
+
+        // 初始化雷达图 (ECharts)
+        let radarChart;
+        document.addEventListener('DOMContentLoaded', function() {
+            radarChart = echarts.init(document.getElementById('radarChart'));
+            const option = {
+                color: ['#3B82F6', '#10B981'],
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    textStyle: { color: '#333', fontSize: 12 },
+                    borderWidth: 0,
+                    shadowBlur: 10,
+                    shadowColor: 'rgba(0, 0, 0, 0.1)'
+                },
+                legend: {
+                    data: ['张伟', '门店均值'],
+                    bottom: 0,
+                    itemWidth: 10,
+                    itemHeight: 10,
+                    textStyle: { fontSize: 12, color: '#666' }
+                },
+                radar: {
+                    indicator: [
+                        { name: '沟通破冰', max: 100 },
+                        { name: '需求挖掘', max: 100 },
+                        { name: '产品熟悉', max: 100 },
+                        { name: '逼单促单', max: 100 },
+                        { name: '服务态度', max: 100 }
+                    ],
+                    radius: '60%',
+                    center: ['50%', '45%'],
+                    splitNumber: 4,
+                    axisName: {
+                        color: '#4B5563',
+                        fontSize: 11,
+                        fontWeight: 'bold'
+                    },
+                    splitArea: {
+                        areaStyle: {
+                            color: ['#f8fafc', '#f1f5f9', '#e2e8f0', '#cbd5e1'].reverse()
+                        }
+                    },
+                    axisLine: {
+                        lineStyle: { color: '#e2e8f0' }
+                    },
+                    splitLine: {
+                        lineStyle: { color: '#cbd5e1' }
+                    }
+                },
+                series: [
+                    {
+                        name: '能力对比',
+                        type: 'radar',
+                        data: [
+                            {
+                                value: [95, 88, 90, 65, 98],
+                                name: '张伟',
+                                symbol: 'circle',
+                                symbolSize: 6,
+                                lineStyle: { width: 2 },
+                                areaStyle: {
+                                    color: 'rgba(59, 130, 246, 0.3)'
+                                }
+                            },
+                            {
+                                value: [80, 75, 85, 80, 85],
+                                name: '门店均值',
+                                symbol: 'circle',
+                                symbolSize: 4,
+                                lineStyle: { width: 2, type: 'dashed' },
+                                areaStyle: {
+                                    color: 'rgba(16, 185, 129, 0.1)'
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+            radarChart.setOption(option);
+
+            window.addEventListener('resize', function() {
+                radarChart.resize();
+                if(drawerRadarChartInstance) drawerRadarChartInstance.resize();
+            });
+        });
+
+        let drawerRadarChartInstance;
+
+        function openRepDetail(name) {
+            const overlay = document.getElementById('rep-detail-overlay');
+            const drawer = document.getElementById('rep-detail-drawer');
+            
+            // Mock data for reps
+            const repsData = {
+                '张伟': {
+                    role: '高级销售 · 门店直销组', score: 92, achieve: '80%', convert: '45%', crown: true,
+                    ai: '服务极佳，高客单价逼单稍弱。建议安排参与《高端逼单技巧》培训，有望进一步突破业绩上限。',
+                    radar: [95, 88, 90, 65, 98],
+                    tasks: [
+                        { title: '安排参与《高客单价逼单技巧》培训', desc: '本周五前完成', alert: false },
+                        { title: '复盘本月 3 个流失的高意向大单', desc: '需主管协同复盘', alert: true }
+                    ]
+                },
+                '王强': {
+                    role: '一线销售 · 门店直销组', score: 85, achieve: '75%', convert: '38%', crown: false,
+                    ai: '各项指标均衡，近期大单转化率有所提升。建议分配更多 A 级客资以加速业绩产出，具备晋升潜力。',
+                    radar: [85, 85, 88, 82, 85],
+                    tasks: [
+                        { title: '分配 5 个 A 级高质量客资', desc: '测试其大单承接能力', alert: false }
+                    ]
+                },
+                '李娜': {
+                    role: '一线销售 · 门店直销组', score: 78, achieve: '65%', convert: '28%', crown: false,
+                    ai: '近期录音显示破冰环节生硬，客资首次建联流失率上升12%。建议主管进行1对1话术辅导和心态干预。',
+                    radar: [70, 75, 80, 60, 90],
+                    tasks: [
+                        { title: '进行 1 对 1 话术辅导', desc: '重点攻克破冰环节', alert: true },
+                        { title: '安排 AI 模拟对练 - 首次建联场景', desc: '需达到 85 分以上', alert: false }
+                    ]
+                }
+            };
+
+            const data = repsData[name] || repsData['张伟'];
+
+            // Update UI
+            document.getElementById('drawer-rep-name').innerText = name;
+            document.getElementById('drawer-rep-avatar').innerText = name.charAt(0);
+            document.getElementById('drawer-rep-role').innerText = data.role;
+            document.getElementById('drawer-rep-score').innerText = data.score;
+            document.getElementById('drawer-rep-achieve').innerText = data.achieve;
+            document.getElementById('drawer-rep-convert').innerText = data.convert;
+            document.getElementById('drawer-rep-ai').innerText = data.ai;
+
+            const crown = document.getElementById('drawer-rep-crown');
+            if(data.crown) crown.classList.remove('hidden');
+            else crown.classList.add('hidden');
+
+            // Render Tasks
+            const tasksContainer = document.getElementById('drawer-rep-tasks');
+            tasksContainer.innerHTML = data.tasks.map(t => `
+                <label class="flex items-start p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-gray-100">
+                    <input type="checkbox" class="mt-0.5 w-3.5 h-3.5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 mr-2.5">
+                    <div>
+                        <span class="text-[12px] font-medium text-gray-800 block">${t.title}</span>
+                        <span class="text-[10px] ${t.alert ? 'text-orange-500' : 'text-gray-400'}">${t.desc}</span>
+                    </div>
+                </label>
+            `).join('');
+
+            // Show Drawer
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            drawer.classList.remove('translate-x-full');
+
+            // Setup Radar Chart
+            setTimeout(() => {
+                if (!drawerRadarChartInstance) {
+                    drawerRadarChartInstance = echarts.init(document.getElementById('drawerRadarChart'));
+                }
+                const option = {
+                    color: ['#3B82F6'],
+                    tooltip: {
+                        trigger: 'item',
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        textStyle: { fontSize: 11, color: '#333' }
+                    },
+                    radar: {
+                        indicator: [
+                            { name: '沟通破冰', max: 100 },
+                            { name: '需求挖掘', max: 100 },
+                            { name: '产品熟悉', max: 100 },
+                            { name: '逼单促单', max: 100 },
+                            { name: '服务态度', max: 100 }
+                        ],
+                        radius: '60%',
+                        center: ['50%', '50%'],
+                        splitNumber: 4,
+                        axisName: { color: '#6b7280', fontSize: 10 },
+                    },
+                    series: [{
+                        type: 'radar',
+                        data: [{
+                            value: data.radar,
+                            name: name + '能力评估',
+                            symbolSize: 4,
+                            lineStyle: { width: 2 },
+                            areaStyle: { color: 'rgba(59, 130, 246, 0.2)' }
+                        }]
+                    }]
+                };
+                drawerRadarChartInstance.setOption(option);
+                drawerRadarChartInstance.resize();
+            }, 300);
+        }
+
+        function closeRepDetail() {
+            const overlay = document.getElementById('rep-detail-overlay');
+            const drawer = document.getElementById('rep-detail-drawer');
+            
+            drawer.classList.add('translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        // 重新评估交互
+        function reEvaluateRep() {
+            const icon = document.getElementById('icon-reevaluate');
+            const btn = icon.parentElement;
+            const originalText = btn.innerHTML;
+            
+            // 按钮变状态
+            icon.classList.add('animate-spin', 'text-blue-500');
+            btn.innerHTML = `<i class="ph-bold ph-arrows-clockwise mr-1.5 text-blue-500 animate-spin" id="icon-reevaluate"></i>正在深度评估...`;
+            btn.classList.add('bg-blue-50', 'text-blue-600', 'border-blue-200');
+            btn.classList.remove('text-gray-700', 'bg-white');
+
+            // 模拟评估过程后恢复
+            setTimeout(() => {
+                btn.innerHTML = `<i class="ph-bold ph-check-circle mr-1.5 text-emerald-500" id="icon-reevaluate"></i>评估已更新`;
+                btn.classList.remove('bg-blue-50', 'text-blue-600', 'border-blue-200');
+                btn.classList.add('bg-emerald-50', 'text-emerald-600', 'border-emerald-200');
+                
+                // 3秒后恢复原状
+                setTimeout(() => {
+                    btn.innerHTML = `<i class="ph-bold ph-arrows-clockwise mr-1.5 text-gray-400 group-hover:text-blue-500" id="icon-reevaluate"></i>重新评估`;
+                    btn.classList.remove('bg-emerald-50', 'text-emerald-600', 'border-emerald-200');
+                    btn.classList.add('text-gray-700', 'bg-white');
+                }, 3000);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业知识库 - 旺客来</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F8F9FB; /* 外层浅灰背景 */
+            padding: 16px; /* 模拟设计稿外围留白 */
+        }
+
+        /* 隐藏滚动条但保留滚动功能 */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* 渐变文本和背景 */
+        .gradient-text {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        }
+
+        /* 卡片阴影 */
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+        }
+        
+        /* 图标盒子背景色 */
+        .icon-box-blue { background-color: #E8F0FE; color: #3B82F6; }
+        .icon-box-green { background-color: #DCFCE7; color: #22C55E; }
+        .icon-box-yellow { background-color: #FEF3C7; color: #F59E0B; }
+        .icon-box-red { background-color: #FEE2E2; color: #EF4444; }
+        .icon-box-orange { background-color: #FFEDD5; color: #F97316; }
+        .icon-box-teal { background-color: #CCFBF1; color: #14B8A6; }
+        .icon-box-purple { background-color: #F3E8FF; color: #A855F7; }
+
+        /* 外层 App 阴影 */
+        .app-shadow {
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+        }
+
+        /* 左侧菜单激活状态 */
+        .menu-active {
+            background-color: #F0F4FF;
+            color: #3B82F6;
+        }
+        .menu-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 3px;
+            background-color: #3B82F6;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 图表切换选项卡激活状态 */
+        .active-tab {
+            background-color: white;
+            color: #3B82F6;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Toast 动画 */
+        @keyframes toast-enter {
+            from { opacity: 0; transform: translateY(100%) translateX(-50%); }
+            to { opacity: 1; transform: translateY(0) translateX(-50%); }
+        }
+        @keyframes toast-leave {
+            from { opacity: 1; transform: translateY(0) translateX(-50%); }
+            to { opacity: 0; transform: translateY(100%) translateX(-50%); }
+        }
+        .toast-animate-enter {
+            animation: toast-enter 0.3s ease-out forwards;
+        }
+        .toast-animate-leave {
+            animation: toast-leave 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+    <!-- App Container (模拟带有圆角和阴影的窗口) -->
+    <div class="bg-white w-full h-full rounded-[24px] app-shadow flex overflow-hidden border border-gray-100/50">
+
+    <!-- Sidebar -->
+        <aside class="w-[256px] bg-white border-r border-gray-100 flex flex-col h-full flex-shrink-0 z-20">
+            <!-- Logo Area -->
+            <div class="h-[72px] flex items-center px-6 border-b border-gray-50 mb-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-lg mr-3 flex items-center justify-center">
+                    <i class="ph-fill ph-storefront text-gray-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base leading-tight tracking-wide">旺客来</h1>
+                    <p class="text-xs text-blue-600 font-semibold tracking-wider mt-0.5">智能宴会专家</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto hide-scrollbar">
+                <a href="dashboard.html" class="text-gray-500 hover:bg-gray-50 hover:text-gray-900 relative flex items-center px-4 py-3 rounded-xl font-medium group transition-all">
+                    <i class="ph-fill ph-squares-four text-xl mr-3 "></i>
+                    <span class="text-[15px]">首页看板</span>
+                </a>
+                <a href="ai-assistant.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-robot text-xl mr-3 "></i>
+                    <span class="text-[15px]">AI经营助手</span>
+                </a>
+                
+                <!-- 客资公海 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-leads', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-waves text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">客资管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-leads"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            公海池
+                        </a>
+                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            线索客资
+                        </a>
+                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            销售机会
+                        </a>
+                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            商机复盘池
+                        </a>
+                    </div>
+                </div>
+
+                <a href="schedule-board.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-calendar-blank text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">档期看板</span>
+                </a>
+
+                <!-- 订单管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-orders', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-file-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">订单管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" style="transform: rotate(0deg);" id="icon-submenu-orders"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-orders" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="orders.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            订单列表
+                        </a>
+                        <a href="contracts.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            合同管理
+                        </a>
+                        <a href="deposits.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            定金管理
+                        </a>
+                    </div>
+                </div>
+                <a href="eo-preparation.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-clipboard-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">EO筹备</span>
+                </a>
+                <a href="banquet-execution.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-play-circle text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">宴会执行</span>
+                </a>
+                <a href="customer-feedback.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">客户回访</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">财务管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-storefront text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">门店管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-users-three text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">团队管理</span>
+                </a>
+                
+                
+                <!-- AI销售训练 (带二级菜单) -->
+                <div class="mt-2" id="nav-ai-sales">
+                    <button onclick="toggleSubmenu('submenu-ai-sales', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-headset text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">AI销售训练</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-ai-sales" style="transform: rotate(0deg);"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-ai-sales" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="ai-sales-qa.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI销售质检
+                        </a>
+                        <a href="ai-simulation-training.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI模拟训练
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 分割线 -->
+                <div class="h-px bg-gray-100 my-2 mx-4"></div>
+
+                <a href="knowledge-base.html" class="relative flex items-center px-4 py-3 menu-active rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-book-open-text text-xl mr-3"></i>
+                    <span class="text-[15px]">知识库</span>
+                </a>
+
+                <a href="system-settings.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-gear text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden bg-[#FAFAFA] relative">
+        <!-- Header -->
+        <header class="h-[72px] bg-white border-b border-gray-100 flex items-center justify-between px-8 flex-shrink-0 z-10 shadow-sm">
+            <div class="flex items-center flex-1">
+                <div class="flex items-center cursor-pointer mr-10 group bg-gray-50 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                    <span class="font-bold text-gray-800 mr-2 text-[15px]">旺客来1号店</span>
+                    <i class="ph-bold ph-caret-down text-gray-500 text-xs"></i>
+                </div>
+            </div>
+            <div class="flex items-center space-x-5">
+                <div class="w-px h-6 bg-gray-200 mx-1"></div>
+                <button class="relative p-2 text-gray-500 hover:text-gray-800 transition-colors bg-gray-50 rounded-full hover:bg-gray-100">
+                    <i class="ph ph-bell text-xl"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold cursor-pointer shadow-sm hover:shadow-md transition-shadow text-sm">
+                    张
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-hidden flex flex-col px-8 py-6">
+            <!-- Title and Action Bar -->
+            <div class="flex justify-between items-end mb-6 flex-shrink-0">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-1">企业知识库</h2>
+                    <p class="text-[14px] text-gray-500">统一管理企业资料、销售话术、工作流程等知识资产，支持 AI 快速检索。</p>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="handleNewFolder()" class="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg text-[13px] font-medium hover:bg-gray-50 transition-colors flex items-center shadow-sm">
+                        <i class="ph-bold ph-folder-plus mr-1.5 text-lg"></i>新建文件夹
+                    </button>
+                    <button onclick="handleUpload()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-[13px] font-medium transition-colors flex items-center shadow-sm shadow-blue-200">
+                        <i class="ph-bold ph-upload-simple mr-1.5 text-lg"></i>上传资料
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Search Banner -->
+            <div class="mb-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100/50 shadow-sm relative overflow-hidden flex items-center flex-shrink-0">
+                <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-white/40 to-transparent"></div>
+                <div class="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center text-blue-600 mr-4 z-10">
+                    <i class="ph-fill ph-sparkle text-2xl"></i>
+                </div>
+                <div class="flex-1 z-10">
+                    <h3 class="text-gray-900 font-bold text-lg mb-1">AI 智能知识检索</h3>
+                    <p class="text-gray-500 text-sm mb-3">支持自然语言提问，快速在海量企业资料中定位核心内容</p>
+                    <div class="relative max-w-2xl">
+                        <input id="ai-search-input" type="text" placeholder="你可以问：'最新版 2999元 婚宴套餐包含哪些服务？' 或者搜索文件名..." class="w-full pl-4 pr-12 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all shadow-sm">
+                        <button id="ai-search-btn" onclick="handleSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center transition-colors shadow-sm">
+                            <i class="ph-bold ph-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area: Sidebar + Grid -->
+            <div class="flex-1 flex gap-6 min-h-0">
+                
+                <!-- Left Category Sidebar -->
+                <div class="w-64 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col p-4 overflow-y-auto">
+                    <div class="text-xs font-bold text-gray-400 mb-3 px-2 tracking-wider uppercase">知识分类</div>
+                    
+                    <a href="#" class="category-link flex items-center px-3 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium mb-1 transition-colors">
+                        <i class="ph-fill ph-squares-four text-lg mr-3"></i>全部文件
+                    </a>
+                    <a href="#" class="category-link flex items-center px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium mb-1 transition-colors">
+                        <i class="ph-fill ph-clock-counter-clockwise text-lg mr-3 text-gray-400" data-default-icon-color="ph-fill ph-clock-counter-clockwise text-lg mr-3 text-gray-400"></i>最近浏览
+                    </a>
+                    <a href="#" class="category-link flex items-center px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium mb-1 transition-colors">
+                        <i class="ph-fill ph-star text-lg mr-3 text-gray-400" data-default-icon-color="ph-fill ph-star text-lg mr-3 text-gray-400"></i>我的收藏
+                    </a>
+                    
+                    <div class="h-px bg-gray-100 my-3 mx-2"></div>
+                    <div class="text-xs font-bold text-gray-400 mb-3 px-2 tracking-wider uppercase">企业目录</div>
+                    
+                    <a href="#" class="category-link flex items-center px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg text-sm mb-1 transition-colors group">
+                        <i class="ph-fill ph-folder text-blue-400 text-lg mr-2 group-hover:text-blue-500 transition-colors" data-default-icon-color="ph-fill ph-folder text-blue-400 text-lg mr-2 group-hover:text-blue-500 transition-colors"></i>企业资料
+                    </a>
+                    <a href="#" class="category-link flex items-center px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg text-sm mb-1 transition-colors group">
+                        <i class="ph-fill ph-folder text-yellow-400 text-lg mr-2 group-hover:text-yellow-500 transition-colors" data-default-icon-color="ph-fill ph-folder text-yellow-400 text-lg mr-2 group-hover:text-yellow-500 transition-colors"></i>销售话术
+                    </a>
+                    <a href="#" class="category-link flex items-center px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg text-sm mb-1 transition-colors group">
+                        <i class="ph-fill ph-folder text-emerald-400 text-lg mr-2 group-hover:text-emerald-500 transition-colors" data-default-icon-color="ph-fill ph-folder text-emerald-400 text-lg mr-2 group-hover:text-emerald-500 transition-colors"></i>工作流程
+                    </a>
+                    <a href="#" class="category-link flex items-center px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg text-sm mb-1 transition-colors group">
+                        <i class="ph-fill ph-folder text-purple-400 text-lg mr-2 group-hover:text-purple-500 transition-colors" data-default-icon-color="ph-fill ph-folder text-purple-400 text-lg mr-2 group-hover:text-purple-500 transition-colors"></i>培训视频
+                    </a>
+                    <a href="#" class="category-link flex items-center px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg text-sm mb-1 transition-colors group">
+                        <i class="ph-fill ph-folder text-orange-400 text-lg mr-2 group-hover:text-orange-500 transition-colors" data-default-icon-color="ph-fill ph-folder text-orange-400 text-lg mr-2 group-hover:text-orange-500 transition-colors"></i>规章制度
+                    </a>
+                </div>
+
+                <!-- Right File Grid -->
+                <div class="flex-1 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center text-sm font-medium text-gray-600">
+                            <span class="text-blue-600 cursor-pointer" onclick="goBackToRoot()">全部文件</span>
+                            <i class="ph-bold ph-caret-right text-gray-400 mx-2 text-xs"></i>
+                            <span class="text-gray-900" id="breadcrumb-title">销售话术</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-view-grid" onclick="switchView('grid')" class="p-1.5 text-blue-600 bg-blue-50 rounded-lg transition-colors"><i class="ph-fill ph-squares-four text-lg"></i></button>
+                            <button id="btn-view-list" onclick="switchView('list')" class="p-1.5 text-gray-400 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"><i class="ph-fill ph-list-dashes text-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-6 hide-scrollbar" id="content-grid-area">
+                        <!-- Default View (Root) -->
+                        <div id="view-root">
+                            <div class="text-sm font-bold text-gray-800 mb-4">文件夹 (2)</div>
+                            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
+                                <!-- Folder Card -->
+                                <div onclick="openFolder('婚宴销售话术')" class="bg-gray-50/50 border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <i class="ph-fill ph-folder text-[40px] text-yellow-400 group-hover:text-yellow-500 transition-colors drop-shadow-sm"></i>
+                                        <button onclick="handleItemAction(event, 'more', '婚宴销售话术')" class="text-gray-400 hover:text-gray-700 opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-bold ph-dots-three text-lg"></i></button>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1 truncate">婚宴销售话术</h4>
+                                    <p class="text-xs text-gray-400">12 个文件 · 2024-05-20 更新</p>
+                                </div>
+                                <!-- Folder Card -->
+                                <div onclick="openFolder('宝宝宴销售话术')" class="bg-gray-50/50 border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <i class="ph-fill ph-folder text-[40px] text-blue-400 group-hover:text-blue-500 transition-colors drop-shadow-sm"></i>
+                                        <button onclick="handleItemAction(event, 'more', '宝宝宴销售话术')" class="text-gray-400 hover:text-gray-700 opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-bold ph-dots-three text-lg"></i></button>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1 truncate">宝宝宴销售话术</h4>
+                                    <p class="text-xs text-gray-400">8 个文件 · 2024-05-21 更新</p>
+                                </div>
+                            </div>
+
+                            <div class="text-sm font-bold text-gray-800 mb-4">文件 (6)</div>
+                            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4">
+                                <!-- File Card: PDF -->
+                                <div onclick="openFileDetail('2024年旺客来婚宴标准套餐报价单.pdf', 'pdf')" class="bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group relative">
+                                    <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                                        <button onclick="handleItemAction(event, 'download', '2024年旺客来婚宴标准套餐报价单.pdf')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-download-simple"></i></button>
+                                        <button onclick="handleItemAction(event, 'share', '2024年旺客来婚宴标准套餐报价单.pdf')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-share-network"></i></button>
+                                    </div>
+                                    <div class="w-12 h-12 bg-red-50 rounded-lg flex items-center justify-center text-red-500 mb-3">
+                                        <i class="ph-fill ph-file-pdf text-2xl"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1 line-clamp-2 leading-snug">2024年旺客来婚宴标准套餐报价单.pdf</h4>
+                                    <p class="text-xs text-gray-400 mt-2">2.4 MB · 李娜上传</p>
+                                </div>
+
+                                <!-- File Card: Word -->
+                                <div onclick="openFileDetail('高净值客户（5万预算以上）跟单话术及常见Q&A.docx', 'doc')" class="bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group relative">
+                                    <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                                        <button onclick="handleItemAction(event, 'download', '高净值客户（5万预算以上）跟单话术及常见Q&A.docx')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-download-simple"></i></button>
+                                        <button onclick="handleItemAction(event, 'share', '高净值客户（5万预算以上）跟单话术及常见Q&A.docx')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-share-network"></i></button>
+                                    </div>
+                                    <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-500 mb-3">
+                                        <i class="ph-fill ph-file-doc text-2xl"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1 line-clamp-2 leading-snug">高净值客户（5万预算以上）跟单话术及常见Q&A.docx</h4>
+                                    <p class="text-xs text-gray-400 mt-2">1.1 MB · 张伟上传</p>
+                                </div>
+
+                                <!-- File Card: PPT -->
+                                <div onclick="openFileDetail('新人首进店接待流程与展厅介绍指引.pptx', 'ppt')" class="bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group relative">
+                                    <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                                        <button onclick="handleItemAction(event, 'download', '新人首进店接待流程与展厅介绍指引.pptx')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-download-simple"></i></button>
+                                        <button onclick="handleItemAction(event, 'share', '新人首进店接待流程与展厅介绍指引.pptx')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-share-network"></i></button>
+                                    </div>
+                                    <div class="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center text-orange-500 mb-3">
+                                        <i class="ph-fill ph-file-ppt text-2xl"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1 line-clamp-2 leading-snug">新人首进店接待流程与展厅介绍指引.pptx</h4>
+                                    <p class="text-xs text-gray-400 mt-2">8.5 MB · 王强上传</p>
+                                </div>
+
+                                <!-- File Card: Excel -->
+                                <div onclick="openFileDetail('竞品场地及价格对比分析表(Q2更新).xlsx', 'xls')" class="bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group relative">
+                                    <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                                        <button onclick="handleItemAction(event, 'download', '竞品场地及价格对比分析表(Q2更新).xlsx')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-download-simple"></i></button>
+                                        <button onclick="handleItemAction(event, 'share', '竞品场地及价格对比分析表(Q2更新).xlsx')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-share-network"></i></button>
+                                    </div>
+                                    <div class="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-500 mb-3">
+                                        <i class="ph-fill ph-file-xls text-2xl"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1 line-clamp-2 leading-snug">竞品场地及价格对比分析表(Q2更新).xlsx</h4>
+                                    <p class="text-xs text-gray-400 mt-2">540 KB · 李娜上传</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Inner Folder View (Hidden by default) -->
+                        <div id="view-folder" class="hidden">
+                            <div class="flex items-center mb-6">
+                                <button onclick="goBackToRoot()" class="mr-3 w-8 h-8 flex items-center justify-center rounded-lg bg-gray-50 text-gray-500 hover:bg-gray-100 transition-colors">
+                                    <i class="ph-bold ph-arrow-left"></i>
+                                </button>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900" id="inner-folder-title">文件夹名称</h3>
+                                    <p class="text-xs text-gray-500 mt-0.5" id="inner-folder-desc">包含 3 个文件</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4" id="inner-folder-content">
+                                <!-- Dynamic content injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Overlay Modal for Upload/New Folder -->
+    <div id="modal-overlay" class="fixed inset-0 bg-gray-900/40 z-40 hidden transition-opacity opacity-0 duration-300 flex items-center justify-center">
+        <!-- Modal Content -->
+        <div id="modal-content" class="bg-white rounded-2xl shadow-xl w-[400px] transform scale-95 opacity-0 transition-all duration-300">
+            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h3 id="modal-title" class="text-lg font-bold text-gray-900">新建文件夹</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1 rounded-lg transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="modal-body">
+                    <!-- Dynamic content will be injected here -->
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 rounded-b-2xl flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">取消</button>
+                <button onclick="submitModal()" class="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Search Results Drawer -->
+    <div id="search-drawer-overlay" class="fixed inset-0 bg-gray-900/30 z-40 hidden transition-opacity opacity-0 duration-300" onclick="closeSearchDrawer()"></div>
+    <div id="search-drawer" class="fixed top-0 right-0 h-full w-[480px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-5 border-b border-gray-100 flex items-start justify-between bg-blue-50/50">
+            <div class="flex items-center">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 text-xl mr-3 shadow-sm">
+                    <i class="ph-fill ph-sparkle"></i>
+                </div>
+                <div>
+                    <h3 class="text-[16px] font-bold text-gray-900">AI 智能检索结果</h3>
+                    <p class="text-[12px] text-gray-500 mt-0.5" id="search-query-text">关于 "最新版婚宴套餐"</p>
+                </div>
+            </div>
+            <button onclick="closeSearchDrawer()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-200 p-1.5 rounded-lg transition-colors">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-6 hide-scrollbar space-y-6">
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <h4 class="text-sm font-bold text-gray-800 mb-2 flex items-center"><i class="ph-fill ph-magic-wand text-purple-500 mr-2"></i>AI 总结</h4>
+                <p class="text-[13px] text-gray-600 leading-relaxed">根据检索，最新版 2999 元婚宴套餐（2024版）主要包含：<br>1. 星级主厨定制菜单（16道菜）<br>2. 基础款花艺布置（主舞台+签到区）<br>3. 赠送 1 晚豪华婚房<br>详情请参考下方匹配文档。</p>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-gray-800 mb-3">来源文档 (2)</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors group">
+                        <i class="ph-fill ph-file-pdf text-2xl text-red-500 mr-3"></i>
+                        <div class="flex-1">
+                            <h5 class="text-[13px] font-medium text-gray-800 group-hover:text-blue-600">2024年旺客来婚宴标准套餐报价单.pdf</h5>
+                            <p class="text-[11px] text-gray-400">相关度 98% · 匹配在第 3 页</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors group">
+                        <i class="ph-fill ph-file-doc text-2xl text-blue-500 mr-3"></i>
+                        <div class="flex-1">
+                            <h5 class="text-[13px] font-medium text-gray-800 group-hover:text-blue-600">高净值客户跟单话术.docx</h5>
+                            <p class="text-[11px] text-gray-400">相关度 75% · 匹配在 Q&A 环节</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Edit Drawer -->
+    <div id="doc-edit-overlay" class="fixed inset-0 bg-gray-900/30 z-40 hidden transition-opacity opacity-0 duration-300" onclick="closeDocEditDrawer()"></div>
+    <div id="doc-edit-drawer" class="fixed top-0 right-0 h-full w-[480px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-5 border-b border-gray-100 flex items-start justify-between bg-gray-50/80">
+            <div class="flex items-center">
+                <div id="doc-edit-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mr-3 shadow-sm bg-blue-100 text-blue-600">
+                    <i class="ph-fill ph-file-doc"></i>
+                </div>
+                <div class="flex-1 min-w-0 pr-4">
+                    <h3 class="text-[15px] font-bold text-gray-900 truncate" id="doc-edit-title">文档名称</h3>
+                    <p class="text-[12px] text-gray-500 mt-0.5" id="doc-edit-meta">1.1 MB · 张伟上传</p>
+                </div>
+            </div>
+            <button onclick="closeDocEditDrawer()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-200 p-1.5 rounded-lg transition-colors flex-shrink-0">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-6 hide-scrollbar space-y-6">
+            
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">文档名称</label>
+                <input type="text" id="doc-input-name" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-[13px]">
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">知识库简介 (AI 将参考此信息进行检索)</label>
+                <textarea id="doc-input-desc" rows="4" placeholder="请简要描述该文档的核心内容、适用场景..." class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-[13px] resize-none"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">所属分类</label>
+                <select class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-[13px] bg-white">
+                    <option>企业资料</option>
+                    <option selected>销售话术</option>
+                    <option>工作流程</option>
+                    <option>培训视频</option>
+                    <option>规章制度</option>
+                </select>
+            </div>
+
+            <div class="pt-2">
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+                    <div>
+                        <h4 class="text-[13px] font-bold text-gray-800">在知识库中启用</h4>
+                        <p class="text-[11px] text-gray-500 mt-0.5">关闭后，员工和 AI 将无法检索到此文档</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" value="" class="sr-only peer" checked>
+                        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                </div>
+            </div>
+            
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-white flex justify-end gap-3">
+            <button onclick="closeDocEditDrawer()" class="px-4 py-2 text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-[13px] font-medium">取消</button>
+            <button onclick="saveDocEdit()" class="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors text-[13px] font-medium flex items-center shadow-sm">
+                <i class="ph-bold ph-floppy-disk mr-1.5"></i>保存更改
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center space-y-2 pointer-events-none"></div>
+
+    <script>
+        // --- 核心 Toast 提示逻辑 ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const icon = type === 'success' ? '<i class="ph-fill ph-check-circle text-emerald-500 mr-2 text-lg"></i>' :
+                         type === 'info' ? '<i class="ph-fill ph-info text-blue-500 mr-2 text-lg"></i>' :
+                         '<i class="ph-fill ph-warning-circle text-orange-500 mr-2 text-lg"></i>';
+                         
+            toast.className = `bg-white px-4 py-3 rounded-xl shadow-lg border border-gray-100 flex items-center text-[14px] text-gray-800 font-medium toast-animate-enter pointer-events-auto`;
+            toast.innerHTML = `${icon} ${message}`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('toast-animate-enter');
+                toast.classList.add('toast-animate-leave');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 左侧导航交互逻辑 ---
+        function toggleSubmenu(id, btn) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 知识分类与企业目录点击交互
+        const categoryLinks = document.querySelectorAll('.category-link');
+        const breadcrumbTitle = document.getElementById('breadcrumb-title');
+
+        categoryLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 移除所有分类的激活状态
+                categoryLinks.forEach(l => {
+                    l.classList.remove('bg-blue-50', 'text-blue-600');
+                    l.classList.add('text-gray-600');
+                    // 处理带图标的颜色恢复
+                    const icon = l.querySelector('i');
+                    if(icon && l.dataset.defaultIconColor) {
+                        icon.className = l.dataset.defaultIconColor;
+                    }
+                });
+                
+                // 给当前点击的分类添加激活状态
+                this.classList.remove('text-gray-600', 'hover:bg-gray-50', 'hover:text-gray-900');
+                this.classList.add('bg-blue-50', 'text-blue-600');
+                
+                // 更新面包屑
+                breadcrumbTitle.textContent = this.innerText.trim();
+            });
+        });
+
+        // --- 顶部操作按钮交互 (模态框) ---
+        function openModal(title, bodyHtml) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            
+            overlay.classList.add('opacity-0');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function submitModal() {
+            const title = document.getElementById('modal-title').innerText;
+            closeModal();
+            showToast(`${title} 操作已成功执行`, 'success');
+        }
+
+        function handleNewFolder() {
+            const html = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">文件夹名称</label>
+                        <input type="text" placeholder="请输入文件夹名称" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">可见范围</label>
+                        <select class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm bg-white">
+                            <option>全公司可见</option>
+                            <option>仅本门店可见</option>
+                            <option>仅自己可见</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            openModal('新建文件夹', html);
+        }
+
+        function handleUpload() {
+            const html = `
+                <div class="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:bg-gray-50 hover:border-blue-300 transition-colors cursor-pointer group">
+                    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-500 mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <i class="ph-bold ph-upload-simple text-xl"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-800 mb-1">点击或拖拽文件到此处</p>
+                    <p class="text-xs text-gray-400">支持 PDF, Word, Excel, PPT, MP4 等格式，单文件不超过 500MB</p>
+                </div>
+            `;
+            openModal('上传企业资料', html);
+        }
+
+        // --- 视图切换交互 ---
+        function switchView(viewType) {
+            const btnGrid = document.getElementById('btn-view-grid');
+            const btnList = document.getElementById('btn-view-list');
+            
+            if (viewType === 'grid') {
+                btnGrid.classList.add('text-blue-600', 'bg-blue-50');
+                btnGrid.classList.remove('text-gray-400', 'hover:text-gray-800');
+                btnList.classList.remove('text-blue-600', 'bg-blue-50');
+                btnList.classList.add('text-gray-400', 'hover:text-gray-800');
+                showToast('已切换至网格视图', 'info');
+            } else {
+                btnList.classList.add('text-blue-600', 'bg-blue-50');
+                btnList.classList.remove('text-gray-400', 'hover:text-gray-800');
+                btnGrid.classList.remove('text-blue-600', 'bg-blue-50');
+                btnGrid.classList.add('text-gray-400', 'hover:text-gray-800');
+                showToast('已切换至列表视图', 'info');
+            }
+        }
+
+        // --- 搜索交互 ---
+        function openSearchDrawer() {
+            const overlay = document.getElementById('search-drawer-overlay');
+            const drawer = document.getElementById('search-drawer');
+            
+            const input = document.getElementById('ai-search-input');
+            document.getElementById('search-query-text').innerText = `关于 "${input.value}"`;
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            drawer.classList.remove('translate-x-full');
+        }
+
+        function closeSearchDrawer() {
+            const overlay = document.getElementById('search-drawer-overlay');
+            const drawer = document.getElementById('search-drawer');
+            
+            drawer.classList.add('translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function handleSearch() {
+            const input = document.getElementById('ai-search-input');
+            if (input.value.trim() === '') {
+                showToast('请输入搜索关键词', 'warning');
+                return;
+            }
+            const searchBtn = document.getElementById('ai-search-btn');
+            searchBtn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i>';
+            
+            setTimeout(() => {
+                searchBtn.innerHTML = '<i class="ph-bold ph-arrow-right"></i>';
+                openSearchDrawer();
+                // 不清空输入框，保留用户输入
+            }, 800);
+        }
+
+        document.getElementById('ai-search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleSearch();
+            }
+        });
+
+        // --- 文件/文件夹卡片交互 ---
+        // 模拟文件夹数据
+        const mockFolderData = {
+            '婚宴销售话术': [
+                { name: '2024年旺客来婚宴标准套餐报价单.pdf', type: 'pdf', size: '2.4 MB', uploader: '李娜', color: 'red' },
+                { name: '高净值客户（5万预算以上）跟单话术及常见Q&A.docx', type: 'doc', size: '1.1 MB', uploader: '张伟', color: 'blue' },
+                { name: '婚宴逼单促单核心技巧.pptx', type: 'ppt', size: '5.2 MB', uploader: '王强', color: 'orange' }
+            ],
+            '宝宝宴销售话术': [
+                { name: '百日宴/周岁宴套餐说明.pdf', type: 'pdf', size: '1.8 MB', uploader: '李娜', color: 'red' },
+                { name: '宝宝宴常见客户抗拒点化解.docx', type: 'doc', size: '800 KB', uploader: '张伟', color: 'blue' }
+            ]
+        };
+
+        function openFolder(folderName) {
+            document.getElementById('view-root').classList.add('hidden');
+            document.getElementById('view-folder').classList.remove('hidden');
+            
+            document.getElementById('inner-folder-title').innerText = folderName;
+            
+            const files = mockFolderData[folderName] || [];
+            document.getElementById('inner-folder-desc').innerText = `包含 ${files.length} 个文件`;
+            
+            const contentGrid = document.getElementById('inner-folder-content');
+            
+            if (files.length === 0) {
+                contentGrid.innerHTML = `<div class="col-span-full py-10 text-center text-gray-400">此文件夹为空</div>`;
+                return;
+            }
+
+            contentGrid.innerHTML = files.map(f => `
+                <div onclick="openFileDetail('${f.name}', '${f.type}')" class="bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer group relative">
+                    <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <button onclick="handleItemAction(event, 'download', '${f.name}')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-download-simple"></i></button>
+                        <button onclick="handleItemAction(event, 'share', '${f.name}')" class="w-7 h-7 bg-white shadow-sm border border-gray-100 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600"><i class="ph-bold ph-share-network"></i></button>
+                    </div>
+                    <div class="w-12 h-12 bg-${f.color}-50 rounded-lg flex items-center justify-center text-${f.color}-500 mb-3">
+                        <i class="ph-fill ph-file-${f.type} text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800 text-sm mb-1 line-clamp-2 leading-snug">${f.name}</h4>
+                    <p class="text-xs text-gray-400 mt-2">${f.size} · ${f.uploader}上传</p>
+                </div>
+            `).join('');
+        }
+
+        function goBackToRoot() {
+            document.getElementById('view-folder').classList.add('hidden');
+            document.getElementById('view-root').classList.remove('hidden');
+        }
+
+        // --- 文档编辑抽屉交互 ---
+        function openFileDetail(name, type) {
+            const overlay = document.getElementById('doc-edit-overlay');
+            const drawer = document.getElementById('doc-edit-drawer');
+            
+            // 动态设置图标和颜色
+            const iconEl = document.getElementById('doc-edit-icon');
+            iconEl.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-xl mr-3 shadow-sm';
+            
+            let iconClass = '';
+            if (type === 'pdf') { iconEl.classList.add('bg-red-100', 'text-red-600'); iconClass = 'ph-file-pdf'; }
+            else if (type === 'doc') { iconEl.classList.add('bg-blue-100', 'text-blue-600'); iconClass = 'ph-file-doc'; }
+            else if (type === 'ppt') { iconEl.classList.add('bg-orange-100', 'text-orange-600'); iconClass = 'ph-file-ppt'; }
+            else if (type === 'xls') { iconEl.classList.add('bg-emerald-100', 'text-emerald-600'); iconClass = 'ph-file-xls'; }
+            else { iconEl.classList.add('bg-gray-100', 'text-gray-600'); iconClass = 'ph-file'; }
+            
+            iconEl.innerHTML = `<i class="ph-fill ${iconClass}"></i>`;
+            
+            // 填充数据
+            document.getElementById('doc-edit-title').innerText = name;
+            document.getElementById('doc-input-name').value = name;
+            
+            // 随机生成一些简介文本
+            const isWord = type === 'doc';
+            document.getElementById('doc-input-desc').value = isWord ? 
+                "本文档包含了针对预算在5万以上的高净值客户的专属接待话术，以及关于定制化菜单、专属策划服务的常见问题解答(Q&A)。" : 
+                "";
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            drawer.classList.remove('translate-x-full');
+        }
+
+        function closeDocEditDrawer() {
+            const overlay = document.getElementById('doc-edit-overlay');
+            const drawer = document.getElementById('doc-edit-drawer');
+            
+            drawer.classList.add('translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function saveDocEdit() {
+            closeDocEditDrawer();
+            showToast('文档属性已保存成功', 'success');
+        }
+
+        function handleItemAction(e, action, name) {
+            e.stopPropagation(); // 阻止事件冒泡到卡片上
+            if (action === 'download') showToast(`开始下载: ${name}`);
+            if (action === 'share') showToast(`分享链接已生成: ${name}`);
+            if (action === 'more') showToast(`打开 ${name} 的更多操作菜单`, 'info');
+        }
+
+    </script>
+</body>
+</html>

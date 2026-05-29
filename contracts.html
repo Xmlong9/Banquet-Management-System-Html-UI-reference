@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>合同管理 - LuxeReserve AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F8F9FB; 
+            padding: 16px; 
+        }
+
+        /* 隐藏滚动条 */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* 渐变文本和背景 */
+        .gradient-bg {
+            background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+        }
+
+        /* 卡片阴影 */
+        .app-shadow {
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+    <!-- App Container -->
+    <div class="bg-white w-full h-full rounded-[24px] app-shadow flex overflow-hidden border border-gray-100/50">
+        
+        <!-- Sidebar -->
+        <aside class="w-[256px] bg-white border-r border-gray-100 flex flex-col h-full flex-shrink-0 z-20">
+            <!-- Logo Area -->
+            <div class="h-[72px] flex items-center px-6 border-b border-gray-50 mb-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-lg mr-3 flex items-center justify-center">
+                    <i class="ph-fill ph-storefront text-gray-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base leading-tight tracking-wide">旺客来</h1>
+                    <p class="text-xs text-blue-600 font-semibold tracking-wider mt-0.5">智能宴会专家</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto hide-scrollbar">
+                <a href="dashboard.html" class="text-gray-500 hover:bg-gray-50 hover:text-gray-900 relative flex items-center px-4 py-3 rounded-xl font-medium group transition-all">
+                    <i class="ph-fill ph-squares-four text-xl mr-3 "></i>
+                    <span class="text-[15px]">首页看板</span>
+                </a>
+                <a href="ai-assistant.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-robot text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">AI经营助手</span>
+                </a>
+                
+                <!-- 客资公海 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-leads', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-waves text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">客资管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-leads"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            公海池
+                        </a>
+                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            线索客资
+                        </a>
+                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            销售机会
+                        </a>
+                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            商机复盘池
+                        </a>
+                    </div>
+                </div>
+
+                <a href="schedule-board.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-calendar-blank text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">档期看板</span>
+                </a>
+
+                <!-- 订单管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-orders', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-blue-600 bg-blue-50/50 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-file-text text-xl mr-3 "></i>
+                            <span class="text-[15px]">订单管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" style="transform: rotate(0deg);" id="icon-submenu-orders" style="transform: rotate(180deg);"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-orders" class="flex flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="orders.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            订单列表
+                        </a>
+                        <a href="contracts.html" class="flex items-center py-2 px-3 text-[14px] text-blue-600 bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1.5 before:h-1.5 before:bg-blue-500 before:rounded-full font-medium">
+                            合同管理
+                        </a>
+                        <a href="deposits.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            定金管理
+                        </a>
+                    </div>
+                </div>
+                <a href="eo-preparation.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-clipboard-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">EO筹备</span>
+                </a>
+                <a href="banquet-execution.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-play-circle text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">宴会执行</span>
+                </a>
+                <a href="customer-feedback.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">客户回访</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">财务管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-storefront text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">门店管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-users-three text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">团队管理</span>
+                </a>
+                
+                
+                <!-- AI销售训练 (带二级菜单) -->
+                <div class="mt-2" id="nav-ai-sales">
+                    <button onclick="toggleSubmenu('submenu-ai-sales', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-headset text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">AI销售训练</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-ai-sales" style="transform: rotate(0deg);"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-ai-sales" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="ai-sales-qa.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI销售质检
+                        </a>
+                        <a href="ai-simulation-training.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI模拟训练
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 分割线 -->
+                <div class="h-px bg-gray-100 my-2 mx-4"></div>
+
+                <a href="knowledge-base.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-book-open-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">知识库</span>
+                </a>
+
+                <a href="system-settings.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-gear text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden bg-[#FAFAFA] relative">
+            
+            <!-- Header -->
+            <header class="h-[72px] bg-white/80 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-6 flex-shrink-0 z-10 sticky top-0">
+                <!-- Left: Store Tabs -->
+                <div class="flex items-center bg-gray-100/80 p-1 rounded-lg">
+                    <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">全部门店</button>
+                    <button class="px-4 py-1.5 text-[13px] font-bold text-blue-600 bg-white shadow-sm rounded-md transition-all">A店</button>
+                    <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">B店</button>
+                    <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">C店</button>
+                </div>
+
+                <!-- Right: Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="flex items-center text-gray-600 hover:text-gray-900 font-medium text-[14px] transition-colors border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50">
+                        <i class="ph ph-funnel text-lg mr-1.5 text-gray-500"></i>
+                        日期筛选
+                    </button>
+                    
+                    <div class="flex items-center space-x-3 ml-2 border-l border-gray-200 pl-4">
+                        <button class="text-gray-500 hover:text-gray-800 transition-colors relative">
+                            <i class="ph ph-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 rounded-full border-2 border-white">2</span>
+                        </button>
+                        <button class="text-gray-500 hover:text-gray-800 transition-colors">
+                            <i class="ph ph-briefcase text-xl"></i>
+                        </button>
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold cursor-pointer text-sm shadow-sm">
+                            张
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="flex-1 overflow-y-auto px-8 py-8 hide-scrollbar flex flex-col">
+                
+                <!-- Page Title -->
+                <div class="mb-6 flex justify-between items-end">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">合同管理</h2>
+                        <p class="text-[14px] text-gray-500">管理宴会签约合同、电子签发、纸质合同归档与合同模板。</p>
+                    </div>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-[13px] font-medium transition-colors flex items-center shadow-sm shadow-blue-200">
+                        <i class="ph-bold ph-plus mr-1.5"></i>
+                        起草合同
+                    </button>
+                </div>
+
+                <!-- Tabs & Search Bar -->
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex space-x-1 bg-gray-100/80 p-1 rounded-lg">
+                        <button class="px-4 py-1.5 text-[13px] font-bold text-blue-600 bg-white shadow-sm rounded-md transition-all">全部合同</button>
+                        <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">待客户签署 <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">3</span></button>
+                        <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">已生效</button>
+                        <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">已归档</button>
+                        <button class="px-4 py-1.5 text-[13px] font-medium text-gray-500 hover:text-gray-700 rounded-md transition-all">合同模板管理</button>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <!-- 筛选下拉框 -->
+                        <div class="relative">
+                            <select class="appearance-none bg-white border border-gray-200 text-gray-600 text-[13px] rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm cursor-pointer">
+                                <option value="">所有类型</option>
+                                <option value="1">系统电子签</option>
+                                <option value="2">线下纸质版</option>
+                            </select>
+                            <i class="ph ph-caret-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none text-xs"></i>
+                        </div>
+                        <div class="relative w-[280px]">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+                            <input type="text" placeholder="搜索合同编号/关联订单/客户..." class="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder-gray-400 shadow-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div id="main-table-container" class="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden flex-1 flex flex-col">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-gray-50/50 border-b border-gray-100">
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">合同编号</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">合同类型</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">关联订单</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">客户姓名</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">合同金额</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">创建时间</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500">合同状态</th>
+                                    <th class="py-3 px-4 text-[12px] font-semibold text-gray-500 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-[13px] divide-y divide-gray-50" id="contract-tbody">
+                                <!-- Row 1 (待签) -->
+                                <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer" onclick="openContractDrawer('C20240601001', 'O20240601001', '李先生', 1, '系统电子签')">
+                                    <td class="py-3 px-4 text-blue-600 font-medium hover:underline">C20240601001</td>
+                                    <td class="py-3 px-4 text-gray-600"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 text-[11px]">系统电子签</span></td>
+                                    <td class="py-3 px-4 text-gray-500">O20240601001</td>
+                                    <td class="py-3 px-4 text-gray-900 font-bold">李先生</td>
+                                    <td class="py-3 px-4 text-gray-900 font-medium">¥32,000</td>
+                                    <td class="py-3 px-4 text-gray-500">2024-06-01 10:30</td>
+                                    <td class="py-3 px-4">
+                                        <span class="px-2 py-1 rounded-md text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100">待客户签署</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-right">
+                                        <button class="text-blue-600 hover:text-blue-800 font-medium mr-2">催办</button>
+                                        <button class="text-gray-500 hover:text-gray-800">查看</button>
+                                    </td>
+                                </tr>
+                                <!-- Row 2 (已签) -->
+                                <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer" onclick="openContractDrawer('C20240601002', 'O20240601002', '王女士', 2, '线下纸质版')">
+                                    <td class="py-3 px-4 text-blue-600 font-medium hover:underline">C20240601002</td>
+                                    <td class="py-3 px-4 text-gray-600"><span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200 text-[11px]">线下纸质版</span></td>
+                                    <td class="py-3 px-4 text-gray-500">O20240601002</td>
+                                    <td class="py-3 px-4 text-gray-900 font-bold">王女士</td>
+                                    <td class="py-3 px-4 text-gray-900 font-medium">¥15,000</td>
+                                    <td class="py-3 px-4 text-gray-500">2024-05-28 14:15</td>
+                                    <td class="py-3 px-4">
+                                        <span class="px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">已生效</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-right">
+                                        <button class="text-blue-600 hover:text-blue-800 font-medium mr-2">下载</button>
+                                        <button class="text-gray-500 hover:text-gray-800">查看</button>
+                                    </td>
+                                </tr>
+                                <!-- Row 3 (草稿) -->
+                                <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer" onclick="openContractDrawer('C20240601003', 'O20240601003', '赵总', 0, '系统电子签')">
+                                    <td class="py-3 px-4 text-blue-600 font-medium hover:underline">C20240601003</td>
+                                    <td class="py-3 px-4 text-gray-600"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 text-[11px]">系统电子签</span></td>
+                                    <td class="py-3 px-4 text-gray-500">O20240601003</td>
+                                    <td class="py-3 px-4 text-gray-900 font-bold">赵总</td>
+                                    <td class="py-3 px-4 text-gray-900 font-medium">¥80,000</td>
+                                    <td class="py-3 px-4 text-gray-500">2024-06-01 11:45</td>
+                                    <td class="py-3 px-4">
+                                        <span class="px-2 py-1 rounded-md text-[11px] font-bold bg-gray-100 text-gray-600 border border-gray-200">草稿</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-right">
+                                        <button class="text-blue-600 hover:text-blue-800 font-medium mr-2">编辑发送</button>
+                                        <button class="text-red-500 hover:text-red-700">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="mt-auto p-4 border-t border-gray-100 flex items-center justify-between bg-white">
+                        <span class="text-[13px] text-gray-500">共 86 份合同记录</span>
+                        <div class="flex items-center space-x-1">
+                            <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-400 hover:bg-gray-50 disabled:opacity-50"><i class="ph ph-caret-left"></i></button>
+                            <button class="w-8 h-8 flex items-center justify-center rounded bg-blue-600 text-white font-medium text-[13px]">1</button>
+                            <button class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-50 text-gray-600 font-medium text-[13px]">2</button>
+                            <span class="w-8 h-8 flex items-center justify-center text-gray-400">...</span>
+                            <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-600 hover:bg-gray-50"><i class="ph ph-caret-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 合同详情侧边抽屉 -->
+    <div id="contract-drawer-overlay" class="fixed inset-0 bg-black/20 z-[80] hidden transition-opacity opacity-0" onclick="closeContractDrawer()"></div>
+    <div id="contract-drawer" class="fixed right-0 top-0 h-full w-[800px] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[90] flex flex-col">
+        <!-- Drawer Header -->
+        <div class="h-[72px] border-b border-gray-100 flex items-center justify-between px-6 flex-shrink-0 bg-gray-50/50">
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 flex items-center">
+                    <i class="ph-fill ph-pen-nib text-blue-600 mr-2"></i> 合同详情
+                </h3>
+            </div>
+            <button onclick="closeContractDrawer()" class="text-gray-400 hover:text-gray-700 transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-200 bg-white shadow-sm border border-gray-200">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Content (2 Columns Layout inside) -->
+        <div class="flex-1 overflow-hidden flex">
+            <!-- Left Column: Contract Info & Actions -->
+            <div class="w-[320px] bg-white border-r border-gray-100 flex flex-col overflow-y-auto">
+                <div class="p-5">
+                    <div class="mb-4">
+                        <span id="drawer-c-status" class="px-2 py-1 rounded-md text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100 mb-2 inline-block">待客户签署</span>
+                        <h4 class="text-xl font-bold text-gray-900 mb-1" id="drawer-c-name">婚宴服务合同</h4>
+                        <p class="text-[13px] text-gray-500 font-mono" id="drawer-c-no">C20240601001</p>
+                    </div>
+
+                    <!-- Info Grid -->
+                    <div class="space-y-4 mb-6 bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+                        <div>
+                            <div class="text-[12px] text-gray-500 mb-1">关联订单</div>
+                            <a href="orders.html" class="text-[13px] text-blue-600 font-medium hover:underline flex items-center" id="drawer-c-order">
+                                O20240601001 <i class="ph ph-arrow-square-out ml-1"></i>
+                            </a>
+                        </div>
+                        <div>
+                            <div class="text-[12px] text-gray-500 mb-1">甲方 (客户)</div>
+                            <div class="text-[13px] text-gray-900 font-medium flex items-center">
+                                <span id="drawer-c-customer">李先生</span>
+                                <span class="text-gray-400 mx-2">|</span>
+                                <span class="text-gray-600" id="drawer-c-phone">138****5678</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[12px] text-gray-500 mb-1">合同总金额</div>
+                            <div class="text-[16px] text-gray-900 font-bold" id="drawer-c-amount">¥32,000</div>
+                        </div>
+                        <div>
+                            <div class="text-[12px] text-gray-500 mb-1">合同类型</div>
+                            <div class="text-[13px] text-gray-900 font-medium" id="drawer-c-type">系统电子签 (基于婚宴标准模板v2.0)</div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div>
+                        <h5 class="font-bold text-gray-900 mb-3 text-[14px]">签署动态</h5>
+                        <div class="relative pl-4 border-l-2 border-gray-100 space-y-4 ml-2" id="drawer-c-timeline">
+                            <!-- Timeline items injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Document Preview -->
+            <div class="flex-1 bg-gray-100 flex flex-col relative">
+                <!-- Preview Toolbar -->
+                <div class="h-12 bg-white border-b border-gray-200 flex items-center justify-between px-4 shadow-sm z-10">
+                    <div class="flex items-center space-x-2">
+                        <button class="w-8 h-8 rounded hover:bg-gray-100 flex items-center justify-center text-gray-500"><i class="ph ph-magnifying-glass-minus text-lg"></i></button>
+                        <span class="text-[13px] font-medium text-gray-600">100%</span>
+                        <button class="w-8 h-8 rounded hover:bg-gray-100 flex items-center justify-center text-gray-500"><i class="ph ph-magnifying-glass-plus text-lg"></i></button>
+                    </div>
+                    <div class="flex items-center space-x-2 text-[13px]">
+                        <span class="text-gray-500">1 / 4 页</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="w-8 h-8 rounded hover:bg-gray-100 flex items-center justify-center text-gray-500"><i class="ph ph-printer text-lg"></i></button>
+                        <button class="w-8 h-8 rounded hover:bg-gray-100 flex items-center justify-center text-gray-500"><i class="ph ph-download-simple text-lg"></i></button>
+                    </div>
+                </div>
+                
+                <!-- Document Area (Mock) -->
+                <div class="flex-1 overflow-y-auto p-6 flex justify-center">
+                    <div class="w-[450px] bg-white shadow-md border border-gray-200 rounded p-8 min-h-[600px] relative">
+                        <!-- Watermark -->
+                        <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.03] overflow-hidden">
+                            <div class="transform -rotate-45 text-4xl font-bold whitespace-nowrap" style="letter-spacing: 2em; line-height: 4em;">
+                                旺客来专用 旺客来专用 旺客来专用<br>
+                                旺客来专用 旺客来专用 旺客来专用<br>
+                                旺客来专用 旺客来专用 旺客来专用
+                            </div>
+                        </div>
+                        
+                        <h2 class="text-center text-xl font-bold mb-6 tracking-widest border-b border-gray-300 pb-4">旺客来宴会服务合同</h2>
+                        
+                        <div class="space-y-4 text-[12px] leading-relaxed text-gray-800">
+                            <p><span class="font-bold">甲方（客户）：</span> <span class="border-b border-gray-400 inline-block w-32 px-1" id="doc-customer">李先生</span></p>
+                            <p><span class="font-bold">联系电话：</span> <span class="border-b border-gray-400 inline-block w-32 px-1" id="doc-phone">138****5678</span></p>
+                            <p><span class="font-bold">乙方（服务方）：</span> 旺客来智能宴会中心</p>
+                            <p class="mt-4 indent-6">
+                                甲乙双方本着平等、自愿的原则，经友好协商，就甲方在乙方门店举办宴会事宜达成如下协议：
+                            </p>
+                            <p class="font-bold mt-4">第一条 宴会基本信息</p>
+                            <ul class="list-disc pl-6 space-y-1">
+                                <li>宴会日期：2024年10月01日 午宴</li>
+                                <li>宴会场地：金色大厅</li>
+                                <li>保底桌数：20桌，备用桌数：5桌</li>
+                                <li>餐标：¥1,280 /桌（不含服务费）</li>
+                            </ul>
+                            
+                            <p class="font-bold mt-4">第二条 费用及付款方式</p>
+                            <p class="indent-6">
+                                本合同预估总金额为人民币 <span class="font-bold border-b border-gray-400 px-1" id="doc-amount">32,000</span> 元。甲方应于本合同签署之日起 3 日内支付总金额的 30% 作为定金。
+                            </p>
+
+                            <!-- 电子签名区域占位 -->
+                            <div class="mt-16 grid grid-cols-2 gap-8 pt-8">
+                                <div>
+                                    <p class="mb-4">甲方（签字/盖章）：</p>
+                                    <div id="doc-sign-a" class="h-12 border-b border-dashed border-gray-400 flex items-end pb-1">
+                                        <span class="text-red-500 italic font-medium opacity-50">待签署</span>
+                                    </div>
+                                    <p class="mt-2 text-gray-500">日期：</p>
+                                </div>
+                                <div>
+                                    <p class="mb-4">乙方（盖章）：</p>
+                                    <div class="h-12 border-b border-dashed border-gray-400 flex items-center">
+                                        <!-- 模拟公章 -->
+                                        <div class="w-16 h-16 border-4 border-red-600 rounded-full flex items-center justify-center transform -rotate-12 opacity-80 mix-blend-multiply">
+                                            <span class="text-red-600 font-bold text-[10px] text-center leading-tight">旺客来<br>合同专用章</span>
+                                        </div>
+                                    </div>
+                                    <p class="mt-2 text-gray-500">日期：2024-06-01</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Drawer Footer -->
+        <div id="drawer-footer" class="p-4 border-t border-gray-100 flex justify-end space-x-3 bg-white z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <!-- 动态渲染底部按钮 -->
+        </div>
+    </div>
+
+    <script>
+        // 自动检查 URL 参数，如果是从订单跳转来的，自动打开起草弹窗
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('orderNo')) {
+                const orderNo = urlParams.get('orderNo');
+                // 模拟自动点击第一个订单生成草稿并打开 (在实际系统中，这里应该是弹出一个“起草合同”的表单)
+                openContractDrawer('C20240601003', orderNo, '李先生(新)', 0, '系统电子签');
+                
+                // 替换 URL 清除参数防止刷新重复触发
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+
+        function toggleSubmenu(submenuId, buttonElement) {
+            const submenu = document.getElementById(submenuId);
+            const icon = buttonElement.querySelector('.ph-caret-down');
+            
+            if (submenu.classList.contains('hidden')) {
+                submenu.classList.remove('hidden');
+                submenu.classList.add('flex');
+                icon.style.transform = 'rotate(180deg)';
+                buttonElement.classList.add('text-blue-600', 'bg-blue-50/50');
+                buttonElement.classList.remove('text-gray-500');
+                buttonElement.querySelector('i.ph-waves').classList.add('text-blue-500');
+            } else {
+                submenu.classList.add('hidden');
+                submenu.classList.remove('flex');
+                icon.style.transform = 'rotate(0deg)';
+                buttonElement.classList.remove('text-blue-600', 'bg-blue-50/50');
+                buttonElement.classList.add('text-gray-500');
+                buttonElement.querySelector('i.ph-waves').classList.remove('text-blue-500');
+            }
+        }
+
+        function openContractDrawer(contractNo, orderNo, customer, status, type) {
+            document.getElementById('drawer-c-no').innerText = contractNo;
+            document.getElementById('drawer-c-order').innerHTML = `${orderNo} <i class="ph ph-arrow-square-out ml-1"></i>`;
+            document.getElementById('drawer-c-customer').innerText = customer;
+            document.getElementById('drawer-c-type').innerText = type;
+            
+            // 同步文档内容
+            document.getElementById('doc-customer').innerText = customer;
+            
+            const statusMap = {
+                0: { text: '草稿', colorClass: 'text-gray-600 bg-gray-100 border-gray-200' },
+                1: { text: '待客户签署', colorClass: 'text-orange-600 bg-orange-50 border-orange-100' },
+                2: { text: '已生效', colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-100' }
+            };
+            
+            const statusInfo = statusMap[status];
+            const statusEl = document.getElementById('drawer-c-status');
+            statusEl.innerText = statusInfo.text;
+            statusEl.className = `px-2 py-1 rounded-md text-[11px] font-bold border mb-2 inline-block ${statusInfo.colorClass}`;
+
+            // 渲染动态时间轴
+            const timeline = document.getElementById('drawer-c-timeline');
+            if (status === 0) { // 草稿
+                timeline.innerHTML = `
+                    <div class="relative">
+                        <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-blue-500 border-2 border-white"></div>
+                        <p class="text-[12px] text-gray-500">刚刚</p>
+                        <p class="text-[13px] text-gray-900 font-medium">张伟 创建了合同草稿</p>
+                    </div>
+                `;
+                document.getElementById('doc-sign-a').innerHTML = '<span class="text-gray-400 italic font-medium opacity-50">起草中</span>';
+            } else if (status === 1) { // 待签
+                timeline.innerHTML = `
+                    <div class="relative">
+                        <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-orange-500 border-2 border-white"></div>
+                        <p class="text-[12px] text-gray-500">今天 10:30</p>
+                        <p class="text-[13px] text-orange-600 font-medium">已发送给客户，等待签署</p>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-gray-300 border-2 border-white"></div>
+                        <p class="text-[12px] text-gray-500">今天 10:28</p>
+                        <p class="text-[13px] text-gray-700">张伟 发起了电子签流程</p>
+                    </div>
+                `;
+                document.getElementById('doc-sign-a').innerHTML = '<span class="text-red-500 italic font-medium opacity-50 animate-pulse">待签署...</span>';
+            } else { // 已生效
+                timeline.innerHTML = `
+                    <div class="relative">
+                        <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></div>
+                        <p class="text-[12px] text-gray-500">昨天 14:15</p>
+                        <p class="text-[13px] text-emerald-600 font-bold">客户已签署，合同正式生效</p>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-gray-300 border-2 border-white"></div>
+                        <p class="text-[12px] text-gray-500">昨天 10:30</p>
+                        <p class="text-[13px] text-gray-700">已发送给客户，等待签署</p>
+                    </div>
+                `;
+                // 模拟已签名
+                document.getElementById('doc-sign-a').innerHTML = `
+                    <div class="relative w-full h-full flex items-center justify-center">
+                        <span class="font-['Ma_Shan_Zheng','Brush_Script_MT',cursive] text-2xl text-black -rotate-6 transform translate-y-1">${customer}</span>
+                        <span class="absolute right-0 bottom-[-20px] text-[10px] text-gray-400">e-Sign Verified</span>
+                    </div>
+                `;
+            }
+
+            // 更新底部按钮
+            const footer = document.getElementById('drawer-footer');
+            if (status === 0) {
+                footer.innerHTML = `
+                    <button class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-[13px] font-medium hover:bg-gray-100 transition-colors">编辑合同内容</button>
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-[13px] font-medium hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 flex items-center"><i class="ph-bold ph-paper-plane-right mr-1.5"></i> 发送给客户签署</button>
+                `;
+            } else if (status === 1) {
+                footer.innerHTML = `
+                    <button class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-[13px] font-medium hover:bg-gray-100 transition-colors">撤回</button>
+                    <button class="px-4 py-2 bg-orange-500 text-white rounded-lg text-[13px] font-medium hover:bg-orange-600 transition-colors shadow-sm shadow-orange-200 flex items-center"><i class="ph-bold ph-bell-ringing mr-1.5"></i> 微信催办</button>
+                `;
+            } else {
+                footer.innerHTML = `
+                    <button class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-[13px] font-medium hover:bg-gray-100 transition-colors">归档</button>
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-[13px] font-medium hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 flex items-center"><i class="ph-bold ph-download-simple mr-1.5"></i> 下载 PDF</button>
+                `;
+            }
+
+            const drawer = document.getElementById('contract-drawer');
+            const overlay = document.getElementById('contract-drawer-overlay');
+            
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                drawer.classList.remove('translate-x-full');
+            }, 10);
+        }
+
+        function closeContractDrawer() {
+            const drawer = document.getElementById('contract-drawer');
+            const overlay = document.getElementById('contract-drawer-overlay');
+            
+            drawer.classList.add('translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
