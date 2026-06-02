@@ -36,16 +36,68 @@
             background-color: #F0F4FF;
             color: #3B82F6;
         }
-        .menu-active::before {
+        /* 日期选择器样式 */
+        .date-item.active {
+            background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+            color: white;
+            box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.4);
+            transform: translateY(-4px);
+            border: 2px solid #2563EB;
+        }
+        .date-item.active::after {
             content: '';
             position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            height: 60%;
-            width: 3px;
-            background-color: #3B82F6;
-            border-radius: 0 4px 4px 0;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background-color: #2563EB;
+            border-radius: 50%;
+        }
+        .date-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1.5px solid #F3F4F6;
+        }
+        .date-item:hover:not(.active) {
+            border-color: #DBEAFE;
+            background-color: #F8FAFF;
+            transform: translateY(-1px);
+        }
+        
+        /* 自定义日期输入框 */
+        .custom-date-input {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 1.5px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 0 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .custom-date-input:hover {
+            border-color: #3B82F6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+        .custom-date-input input[type="date"] {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1F2937;
+            padding: 10px 0;
+            width: 125px;
+            cursor: pointer;
+        }
+        .custom-date-input i {
+            color: #9CA3AF;
+            margin-right: 10px;
+            font-size: 18px;
         }
     </style>
 </head>
@@ -90,6 +142,9 @@
                     
                     <!-- 二级菜单列表 -->
                     <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="all-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            全部客资
+                        </a>
                         <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
                             公海池
                         </a>
@@ -145,10 +200,57 @@
                     <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
                     <span class="text-[15px]">客户回访</span>
                 </a>
-                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
-                    <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
-                    <span class="text-[15px]">财务管理</span>
-                </a>
+
+                <!-- 营销管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-marketing', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-megaphone text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">营销管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-marketing"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-marketing" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="coupon-types.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            优惠券种类管理
+                        </a>
+                        <a href="customer-groups.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            自定义群体管理
+                        </a>
+                        <a href="marketing-activities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            营销活动管理
+                        </a>
+                        <a href="coupon-packages.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            券包管理
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 财务管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-finance', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">财务管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-finance"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-finance" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="consumption-entry.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            客到消费金额录入
+                        </a>
+                        <a href="deposit-details.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            定金明细查询
+                        </a>
+                        <a href="sms-recharge.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            短信充值
+                        </a>
+                    </div>
+                </div>
                 <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
                     <i class="ph-fill ph-storefront text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
                     <span class="text-[15px]">门店管理</span>
@@ -201,19 +303,31 @@
             <!-- Header -->
             <header class="h-[72px] bg-white/80 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-6 flex-shrink-0 z-10 sticky top-0">
                 <!-- Left: Title & Controls -->
-                <div class="flex items-center space-x-6">
-                    <h2 class="text-xl font-bold text-gray-900">档期看板</h2>
+                <div class="flex items-center space-x-8">
+                    <h2 class="text-xl font-bold text-gray-900 flex-shrink-0">档期看板</h2>
                     
-                    <div class="flex items-center space-x-3">
-                        <button class="flex items-center text-gray-600 hover:text-gray-900 font-medium text-[13px] transition-colors border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 bg-white shadow-sm">
-                            选择门店 <i class="ph-fill ph-storefront ml-2 text-gray-400"></i>
+                    <!-- 快捷日期选择条 -->
+                    <div class="flex items-center space-x-2">
+                        <button onclick="changeDate(-1)" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="ph-bold ph-caret-left"></i>
                         </button>
-                        <div class="flex items-center border border-gray-200 rounded-lg bg-white overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all shadow-sm">
-                            <input type="date" id="top-filter-date" value="2026-05-28" class="px-3 py-1.5 text-[13px] text-gray-700 outline-none w-[130px]">
-                            <div class="px-2 border-l border-gray-200 text-gray-400 bg-gray-50 h-full flex items-center"><i class="ph-fill ph-calendar-blank"></i></div>
+                        
+                        <div id="quick-date-strip" class="flex items-center space-x-2">
+                            <!-- 由 JS 动态生成 -->
                         </div>
-                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors flex items-center shadow-sm shadow-blue-200">
-                            <i class="ph-bold ph-arrows-clockwise mr-1.5"></i> 刷新
+                        
+                        <button onclick="changeDate(1)" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="ph-bold ph-caret-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <div class="custom-date-input shadow-sm">
+                            <i class="ph-bold ph-calendar-blank"></i>
+                            <input type="date" id="top-filter-date" value="2026-05-28" onchange="onMainDateChange(this.value)">
+                        </div>
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-[14px] font-bold transition-all flex items-center shadow-lg shadow-blue-500/20 active:scale-95">
+                            <i class="ph-bold ph-arrows-clockwise mr-2"></i> 刷新档期
                         </button>
                     </div>
                 </div>
@@ -430,6 +544,78 @@
         ];
 
         let currentHallId = 1;
+        let selectedDate = new Date('2026-05-28');
+
+        // 辅助函数：格式化日期为 YYYY-MM-DD
+        function formatDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 初始化日期条
+        function initDateStrip() {
+            const container = document.getElementById('quick-date-strip');
+            container.innerHTML = '';
+            
+            // 生成前后 3 天，共 7 天的日期条
+            for (let i = -3; i <= 3; i++) {
+                const date = new Date(selectedDate);
+                date.setDate(selectedDate.getDate() + i);
+                
+                const isSelected = i === 0;
+                const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+                const dayName = dayNames[date.getDay()];
+                const dateNum = date.getDate();
+                const fullDateStr = formatDate(date);
+                
+                const dateBtn = document.createElement('button');
+                dateBtn.className = `date-item flex flex-col items-center justify-center w-12 h-14 rounded-xl transition-all ${isSelected ? 'active bg-blue-600 text-white' : 'bg-white text-gray-500 hover:bg-gray-50 border border-gray-100'}`;
+                dateBtn.onclick = () => selectDate(fullDateStr);
+                
+                dateBtn.innerHTML = `
+                    <span class="text-[10px] font-medium mb-1">${dayName}</span>
+                    <span class="text-[15px] font-bold">${dateNum}</span>
+                `;
+                container.appendChild(dateBtn);
+            }
+        }
+
+        // 辅助函数：更新预约详情里的时间
+        function updateBookingFormDate(dateStr) {
+            const formDateEl = document.getElementById('form-date');
+            if (formDateEl) {
+                // 如果原本有时间，保留时间；否则默认为 12:00
+                const currentTime = formDateEl.value ? formDateEl.value.split('T')[1] : '12:00';
+                formDateEl.value = `${dateStr}T${currentTime}`;
+            }
+        }
+
+        function selectDate(dateStr) {
+            // 使用 YYYY, MM, DD 构造避免时区问题
+            const parts = dateStr.split('-');
+            selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+            document.getElementById('top-filter-date').value = dateStr;
+            initDateStrip();
+            updateBookingFormDate(dateStr);
+            console.log('Selected date:', dateStr);
+        }
+
+        function changeDate(days) {
+            selectedDate.setDate(selectedDate.getDate() + days);
+            const dateStr = formatDate(selectedDate);
+            document.getElementById('top-filter-date').value = dateStr;
+            initDateStrip();
+            updateBookingFormDate(dateStr);
+        }
+
+        function onMainDateChange(dateStr) {
+            const parts = dateStr.split('-');
+            selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+            initDateStrip();
+            updateBookingFormDate(dateStr);
+        }
 
         function renderHalls() {
             const container = document.getElementById('hall-list-grid');
@@ -508,6 +694,9 @@
         // Initialize hall list
         document.addEventListener('DOMContentLoaded', () => {
             renderHalls();
+            initDateStrip();
+            // 初始化同步预约详情日期
+            updateBookingFormDate(formatDate(selectedDate));
             
             // Check for auto-fill parameters from URL
             const urlParams = new URLSearchParams(window.location.search);
@@ -531,6 +720,7 @@
                     const topDateEl = document.getElementById('top-filter-date');
                     if (topDateEl && dateOnly) {
                         topDateEl.value = dateOnly;
+                        onMainDateChange(dateOnly);
                     }
                 }
             } else {

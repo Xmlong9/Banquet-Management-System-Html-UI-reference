@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自定义群体管理 - LuxeReserve AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F8F9FB; 
+            padding: 16px; 
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+        }
+        
+        .app-shadow {
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+        }
+
+        .menu-active {
+            background-color: #F0F4FF;
+            color: #3B82F6;
+        }
+        .menu-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 3px;
+            background-color: #3B82F6;
+            border-radius: 0 4px 4px 0;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+    <!-- App Container -->
+    <div class="bg-white w-full h-full rounded-[24px] app-shadow flex overflow-hidden border border-gray-100/50">
+        
+        <!-- Sidebar -->
+        <aside class="w-[256px] bg-white border-r border-gray-100 flex flex-col h-full flex-shrink-0 z-20">
+            <!-- Logo Area -->
+            <div class="h-[72px] flex items-center px-6 border-b border-gray-50 mb-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-lg mr-3 flex items-center justify-center">
+                    <i class="ph-fill ph-storefront text-gray-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base leading-tight tracking-wide">旺客来</h1>
+                    <p class="text-xs text-blue-600 font-semibold tracking-wider mt-0.5">智能宴会专家</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto hide-scrollbar">
+                <a href="dashboard.html" class="text-gray-500 hover:bg-gray-50 hover:text-gray-900 relative flex items-center px-4 py-3 rounded-xl font-medium group transition-all">
+                    <i class="ph-fill ph-squares-four text-xl mr-3 "></i>
+                    <span class="text-[15px]">首页看板</span>
+                </a>
+                <a href="ai-assistant.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-robot text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">AI经营助手</span>
+                </a>
+                
+                <!-- 客资管理 -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-leads', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-waves text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">客资管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-leads"></i>
+                    </button>
+                    <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="all-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">全部客资</a>
+                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">公海池</a>
+                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">线索客资</a>
+                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">销售机会</a>
+                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">商机复盘池</a>
+                    </div>
+                </div>
+
+                <a href="schedule-board.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-calendar-blank text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">档期看板</span>
+                </a>
+
+                <!-- 订单管理 -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-orders', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-file-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">订单管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-orders"></i>
+                    </button>
+                    <div id="submenu-orders" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="orders.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">订单列表</a>
+                        <a href="contracts.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">合同管理</a>
+                        <a href="deposits.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">定金管理</a>
+                    </div>
+                </div>
+
+                <a href="eo-preparation.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-clipboard-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">EO筹备</span>
+                </a>
+                <a href="banquet-execution.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-play-circle text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">宴会执行</span>
+                </a>
+                <a href="customer-feedback.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">客户回访</span>
+                </a>
+
+                <!-- 营销管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-marketing', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-blue-600 bg-blue-50/50 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-megaphone text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">营销管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200 rotate-180" id="icon-submenu-marketing"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-marketing" class="flex flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="coupon-types.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">优惠券种类管理</a>
+                        <a href="customer-groups.html" class="flex items-center py-2 px-3 text-[14px] text-blue-600 bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1.5 before:h-1.5 before:bg-blue-500 before:rounded-full font-medium">自定义群体管理</a>
+                        <a href="marketing-activities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">营销活动管理</a>
+                        <a href="coupon-packages.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">券包管理</a>
+                    </div>
+                </div>
+
+                <!-- 财务管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-finance', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">财务管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-finance"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-finance" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="consumption-entry.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">客到消费金额录入</a>
+                        <a href="deposit-details.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">定金明细查询</a>
+                        <a href="sms-recharge.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">短信充值</a>
+                    </div>
+                </div>
+
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-storefront text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">门店管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-users-three text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">团队管理</span>
+                </a>
+                <div class="mt-2" id="nav-ai-sales">
+                    <button onclick="toggleSubmenu('submenu-ai-sales', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-headset text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">AI销售训练</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-ai-sales" style="transform: rotate(0deg);"></i>
+                    </button>
+                    <div id="submenu-ai-sales" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="ai-sales-qa.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI销售质检
+                        </a>
+                        <a href="ai-simulation-training.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI模拟训练
+                        </a>
+                    </div>
+                </div>
+                <div class="h-px bg-gray-100 my-2 mx-4"></div>
+                <a href="knowledge-base.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-book-open-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">知识库</span>
+                </a>
+                <a href="system-settings.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-gear text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden bg-[#FAFAFA] relative">
+            <!-- Header -->
+            <header class="h-[72px] bg-white border-b border-gray-100 flex items-center justify-between px-8 flex-shrink-0 z-10">
+                <div class="flex items-center">
+                    <h2 class="text-xl font-bold text-gray-900">自定义群体管理</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="openCreateModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-[13px] font-medium transition-colors flex items-center shadow-sm shadow-blue-200">
+                        <i class="ph-bold ph-plus mr-1.5"></i>
+                        创建分群
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="flex-1 overflow-y-auto px-8 py-8 hide-scrollbar">
+                <!-- Info Banner -->
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6 flex items-start">
+                    <i class="ph-fill ph-info text-blue-600 text-xl mr-3 mt-0.5"></i>
+                    <div>
+                        <h4 class="text-blue-900 font-bold text-[14px] mb-1">什么是自定义群体？</h4>
+                        <p class="text-blue-700 text-[13px] leading-relaxed">通过设置筛选条件（如：消费金额、最后到店时间、客户类别等），系统将自动为您筛选并持续更新符合条件的客户群体。您可以针对这些群体一键下发优惠券或发起营销活动。</p>
+                    </div>
+                </div>
+
+                <!-- Groups Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Group 1 -->
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-all flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
+                                <i class="ph-fill ph-users-three text-2xl"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">自动刷新中</span>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-lg mb-1">高净值宴会客户</h3>
+                        <p class="text-[13px] text-gray-500 mb-6">累计消费满 50,000 元且最近 1 年内有宴会记录的客户。</p>
+                        
+                        <div class="mt-auto pt-6 border-t border-gray-50">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <div class="text-[24px] font-bold text-gray-900">1,280</div>
+                                    <div class="text-[11px] text-gray-400 uppercase tracking-wider font-bold">群体成员数</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[13px] text-gray-900 font-bold">2024-06-01</div>
+                                    <div class="text-[11px] text-gray-400 uppercase tracking-wider font-bold">最后更新</div>
+                                </div>
+                            </div>
+                        <div class="flex items-center space-x-2">
+                                <button onclick="openMembersModal('高净值宴会客户')" class="flex-1 bg-gray-50 hover:bg-blue-50 hover:text-blue-600 text-gray-600 font-bold py-2 rounded-lg text-[13px] transition-all">查看成员</button>
+                                <button onclick="openMarketingModal('高净值宴会客户')" class="flex-1 bg-gray-50 hover:bg-purple-50 hover:text-purple-600 text-gray-600 font-bold py-2 rounded-lg text-[13px] transition-all">发起营销</button>
+                                <button class="p-2 text-gray-400 hover:text-gray-600"><i class="ph ph-gear text-xl"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 2 -->
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-all flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600">
+                                <i class="ph-fill ph-clock text-2xl"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-100">流失预警</span>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-lg mb-1">沉睡包厢老客</h3>
+                        <p class="text-[13px] text-gray-500 mb-6">历史包厢消费 3 次以上，但最近 6 个月未再次到店的客户。</p>
+                        
+                        <div class="mt-auto pt-6 border-t border-gray-50">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <div class="text-[24px] font-bold text-gray-900">456</div>
+                                    <div class="text-[11px] text-gray-400 uppercase tracking-wider font-bold">群体成员数</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[13px] text-gray-900 font-bold">2024-05-30</div>
+                                    <div class="text-[11px] text-gray-400 uppercase tracking-wider font-bold">最后更新</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="openMembersModal('沉睡包厢老客')" class="flex-1 bg-gray-50 hover:bg-blue-50 hover:text-blue-600 text-gray-600 font-bold py-2 rounded-lg text-[13px] transition-all">查看成员</button>
+                                <button onclick="openMarketingModal('沉睡包厢老客')" class="flex-1 bg-gray-50 hover:bg-purple-50 hover:text-purple-600 text-gray-600 font-bold py-2 rounded-lg text-[13px] transition-all">发起营销</button>
+                                <button class="p-2 text-gray-400 hover:text-gray-600"><i class="ph ph-gear text-xl"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 3 -->
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-all flex flex-col border-dashed border-2 bg-gray-50/50">
+                        <div class="flex-1 flex flex-col items-center justify-center py-8">
+                            <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-gray-300 shadow-sm mb-4">
+                                <i class="ph-bold ph-plus text-2xl"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-400 text-lg mb-1">创建新分群</h3>
+                            <p class="text-[13px] text-gray-400">基于多维条件自定义客户标签</p>
+                        </div>
+                        <button onclick="openCreateModal()" class="w-full bg-white border border-gray-200 text-gray-500 font-bold py-2.5 rounded-xl text-[13px] hover:border-blue-500 hover:text-blue-600 transition-all">立即创建</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Modal (Mock) -->
+    <div id="createModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCreateModal()"></div>
+        <div class="relative bg-white w-full max-w-2xl rounded-[24px] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 mr-3">
+                        <i class="ph-bold ph-plus-circle text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">创建客户分群</h3>
+                </div>
+                <button onclick="closeCreateModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div class="p-8">
+                <div class="mb-6">
+                    <label class="block text-[13px] font-bold text-gray-700 mb-2">分群名称</label>
+                    <input type="text" placeholder="给这个群体起个名字，如：潜在婚宴大客" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-[13px] font-bold text-gray-700 mb-3">筛选规则 (满足以下全部条件)</label>
+                    <div id="conditionContainer" class="space-y-4">
+                        <!-- Conditions will be added here via JS -->
+                    </div>
+                    <button onclick="addCondition()" class="mt-4 text-blue-600 text-sm font-bold flex items-center hover:text-blue-700 transition-colors">
+                        <i class="ph ph-plus-circle mr-1.5 text-lg"></i> 添加条件
+                    </button>
+                </div>
+
+                <div class="bg-blue-50/50 rounded-xl p-4 border border-blue-100 flex items-center justify-between">
+                    <div class="text-blue-700 text-sm font-medium">预计覆盖客户数：<span class="text-lg font-bold">0</span> 人</div>
+                    <button onclick="updatePreviewCount()" class="text-blue-600 text-[13px] font-bold hover:underline">重新计算</button>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-100 bg-gray-50/50 flex items-center space-x-3">
+                <button onclick="closeCreateModal()" class="flex-1 px-4 py-2.5 text-gray-500 font-bold rounded-xl hover:bg-gray-100 transition-all border border-gray-200 bg-white">取消</button>
+                <button onclick="saveGroup()" class="flex-[2] bg-blue-600 text-white font-bold py-2.5 rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">完成并保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Modal (Mock) -->
+    <div id="membersModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeMembersModal()"></div>
+        <div class="relative bg-white w-full max-w-4xl h-[80vh] rounded-[24px] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 mr-3">
+                        <i class="ph-bold ph-users text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900" id="membersModalTitle">群体成员列表</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">实时更新的群体客户明细</p>
+                    </div>
+                </div>
+                <button onclick="closeMembersModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            
+            <!-- Filter Bar in Modal -->
+            <div class="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between px-8">
+                <div class="relative flex-1 max-w-md">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" placeholder="搜索姓名/手机号..." class="w-full bg-white border border-gray-200 rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-blue-500 transition-all">
+                </div>
+                <div class="flex items-center space-x-2 ml-4">
+                    <button class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:bg-gray-50 flex items-center transition-all">
+                        <i class="ph ph-export mr-1.5"></i> 导出名单
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto hide-scrollbar p-8">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-[12px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-4">
+                            <th class="pb-4 font-bold">客户姓名</th>
+                            <th class="pb-4 font-bold">手机号码</th>
+                            <th class="pb-4 font-bold">客户类别</th>
+                            <th class="pb-4 font-bold text-right">累计消费</th>
+                            <th class="pb-4 font-bold text-right">最后到店</th>
+                            <th class="pb-4 font-bold"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        <tr class="hover:bg-gray-50/50 transition-colors">
+                            <td class="py-4">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs mr-3">张</div>
+                                    <span class="text-sm font-bold text-gray-900">张晓明</span>
+                                </div>
+                            </td>
+                            <td class="py-4 text-sm text-gray-600 font-medium">138****8888</td>
+                            <td class="py-4">
+                                <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-[11px] font-bold border border-blue-100">宴会客户</span>
+                            </td>
+                            <td class="py-4 text-sm text-gray-900 font-bold text-right">¥128,500</td>
+                            <td class="py-4 text-sm text-gray-500 text-right">2024-05-15</td>
+                            <td class="py-4 text-right">
+                                <button class="text-blue-600 hover:text-blue-700 text-xs font-bold">查看详情</button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50/50 transition-colors">
+                            <td class="py-4">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs mr-3">李</div>
+                                    <span class="text-sm font-bold text-gray-900">李淑珍</span>
+                                </div>
+                            </td>
+                            <td class="py-4 text-sm text-gray-600 font-medium">139****6666</td>
+                            <td class="py-4">
+                                <span class="px-2 py-1 bg-purple-50 text-purple-600 rounded text-[11px] font-bold border border-purple-100">两者都是</span>
+                            </td>
+                            <td class="py-4 text-sm text-gray-900 font-bold text-right">¥89,200</td>
+                            <td class="py-4 text-sm text-gray-500 text-right">2024-05-20</td>
+                            <td class="py-4 text-right">
+                                <button class="text-blue-600 hover:text-blue-700 text-xs font-bold">查看详情</button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50/50 transition-colors">
+                            <td class="py-4">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs mr-3">王</div>
+                                    <span class="text-sm font-bold text-gray-900">王大陆</span>
+                                </div>
+                            </td>
+                            <td class="py-4 text-sm text-gray-600 font-medium">135****1234</td>
+                            <td class="py-4">
+                                <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-[11px] font-bold border border-blue-100">宴会客户</span>
+                            </td>
+                            <td class="py-4 text-sm text-gray-900 font-bold text-right">¥56,000</td>
+                            <td class="py-4 text-sm text-gray-500 text-right">2024-04-12</td>
+                            <td class="py-4 text-right">
+                                <button class="text-blue-600 hover:text-blue-700 text-xs font-bold">查看详情</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-6 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
+                <p class="text-[13px] text-gray-400">共展示 156 名符合条件的成员</p>
+                <div class="flex space-x-2">
+                    <button class="p-2 border border-gray-200 rounded-lg hover:bg-white transition-all"><i class="ph ph-caret-left"></i></button>
+                    <button class="p-2 border border-gray-200 rounded-lg hover:bg-white transition-all"><i class="ph ph-caret-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marketing Modal (Mock) -->
+    <div id="marketingModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeMarketingModal()"></div>
+        <div class="relative bg-white w-full max-w-xl rounded-[24px] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center text-purple-600 mr-3">
+                        <i class="ph-bold ph-paper-plane-tilt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900">发起定向营销</h3>
+                        <p class="text-xs text-gray-400 mt-0.5" id="marketingModalGroup">针对「沉睡包厢老客」群体</p>
+                    </div>
+                </div>
+                <button onclick="closeMarketingModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div class="p-8">
+                <div class="mb-6">
+                    <label class="block text-[13px] font-bold text-gray-700 mb-3">选择营销渠道</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="relative flex items-center p-4 border-2 border-blue-600 bg-blue-50/50 rounded-2xl cursor-pointer transition-all">
+                            <input type="radio" name="channel" class="hidden" checked>
+                            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-blue-600 shadow-sm mr-3">
+                                <i class="ph-fill ph-chat-circle-dots text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-blue-900">营销短信</div>
+                                <div class="text-[11px] text-blue-600">到达率高，覆盖面广</div>
+                            </div>
+                            <i class="ph-fill ph-check-circle absolute top-2 right-2 text-blue-600 text-lg"></i>
+                        </label>
+                        <label class="relative flex items-center p-4 border border-gray-100 bg-gray-50/50 rounded-2xl cursor-not-allowed opacity-60">
+                            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-gray-400 shadow-sm mr-3">
+                                <i class="ph-fill ph-wechat-logo text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-gray-500">微信模板消息</div>
+                                <div class="text-[11px] text-gray-400">需先关注公众号</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-[13px] font-bold text-gray-700 mb-3">选择消息模板</label>
+                    <div class="space-y-3">
+                        <div class="p-4 border border-blue-100 bg-white rounded-xl relative group cursor-pointer hover:border-blue-400 transition-all">
+                            <div class="text-sm font-bold text-gray-900 mb-1">【唤醒礼包】久违的问候</div>
+                            <p class="text-xs text-gray-500 leading-relaxed">尊敬的[客户姓名]，好久不见，旺客来为您准备了专属 8.5 折优惠券，期待您的再次光临...</p>
+                            <div class="absolute top-4 right-4 text-blue-600"><i class="ph-fill ph-check-circle"></i></div>
+                        </div>
+                        <div class="p-4 border border-gray-100 bg-white rounded-xl relative group cursor-pointer hover:border-blue-400 transition-all">
+                            <div class="text-sm font-bold text-gray-900 mb-1">【新品邀约】主厨新菜上市</div>
+                            <p class="text-xs text-gray-500 leading-relaxed">尊敬的[客户姓名]，本季主厨新菜已上线，特邀您到店品鉴，更有免费甜品赠送...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-purple-50 rounded-xl p-4 border border-purple-100 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="ph-fill ph-info text-purple-600 mr-2 text-lg"></i>
+                        <span class="text-purple-700 text-sm font-medium">预计消耗短信：<span class="font-bold">456</span> 条</span>
+                    </div>
+                    <div class="text-xs text-purple-400">当前余额：12,800 条</div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-100 bg-gray-50/50 flex items-center space-x-3">
+                <button onclick="closeMarketingModal()" class="flex-1 px-4 py-2.5 text-gray-500 font-bold rounded-xl hover:bg-gray-100 transition-all border border-gray-200 bg-white">取消</button>
+                <button onclick="sendMarketing()" class="flex-[2] bg-purple-600 text-white font-bold py-2.5 rounded-xl hover:bg-purple-700 transition-all shadow-lg shadow-purple-200 flex items-center justify-center">
+                    <i class="ph ph-paper-plane-tilt mr-2"></i> 立即发送
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmenu(id, btn) {
+            const submenu = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            const isHidden = submenu.classList.contains('hidden');
+            
+            const allSubmenus = btn.closest('nav').querySelectorAll('div[id^="submenu-"]');
+            allSubmenus.forEach(s => {
+                if (s.id !== id) {
+                    s.classList.add('hidden');
+                    const otherIcon = document.getElementById('icon-' + s.id);
+                    if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
+                }
+            });
+
+            if (isHidden) {
+                submenu.classList.remove('hidden');
+                submenu.classList.add('flex');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                submenu.classList.add('hidden');
+                submenu.classList.remove('flex');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function openCreateModal() {
+            document.getElementById('createModal').classList.remove('hidden');
+            // Initialize with default conditions if empty
+            const container = document.getElementById('conditionContainer');
+            if (container.children.length === 0) {
+                addCondition('累计消费金额', '大于', '10000');
+                addCondition('客户类别', '等于', '宴会客户');
+            }
+        }
+
+        function addCondition(field = '累计消费金额', operator = '大于', value = '') {
+            const container = document.getElementById('conditionContainer');
+            const row = document.createElement('div');
+            row.className = 'flex items-center space-x-3 bg-gray-50 p-3 rounded-xl border border-gray-100 animate-in fade-in slide-in-from-top-2 duration-200';
+            
+            row.innerHTML = `
+                <select onchange="handleFieldChange(this)" class="field-select bg-white border border-gray-200 rounded-lg text-sm px-3 py-1.5 outline-none focus:border-blue-500 transition-all font-bold text-gray-700">
+                    <optgroup label="基础属性">
+                        <option value="客户类别" ${field === '客户类别' ? 'selected' : ''}>客户类别</option>
+                        <option value="性别" ${field === '性别' ? 'selected' : ''}>性别</option>
+                        <option value="渠道来源" ${field === '渠道来源' ? 'selected' : ''}>渠道来源</option>
+                        <option value="所属门店" ${field === '所属门店' ? 'selected' : ''}>所属门店</option>
+                    </optgroup>
+                    <optgroup label="行为数据">
+                        <option value="累计消费金额" ${field === '累计消费金额' ? 'selected' : ''}>累计消费金额</option>
+                        <option value="消费次数" ${field === '消费次数' ? 'selected' : ''}>消费次数</option>
+                        <option value="最后到店日期" ${field === '最后到店日期' ? 'selected' : ''}>最后到店日期</option>
+                        <option value="平均客单价" ${field === '平均客单价' ? 'selected' : ''}>平均客单价</option>
+                        <option value="偏好宴会类型" ${field === '偏好宴会类型' ? 'selected' : ''}>偏好宴会类型</option>
+                    </optgroup>
+                    <optgroup label="AI画像标签">
+                        <option value="人格标签" ${field === '人格标签' ? 'selected' : ''}>人格标签</option>
+                        <option value="消费偏好" ${field === '消费偏好' ? 'selected' : ''}>消费偏好</option>
+                        <option value="生命周期阶段" ${field === '生命周期阶段' ? 'selected' : ''}>生命周期阶段</option>
+                    </optgroup>
+                    <optgroup label="业务状态">
+                        <option value="商机阶段" ${field === '商机阶段' ? 'selected' : ''}>商机阶段</option>
+                        <option value="是否有未结订单" ${field === '是否有未结订单' ? 'selected' : ''}>是否有未结订单</option>
+                    </optgroup>
+                </select>
+                <div class="operator-container flex items-center space-x-2">
+                    <!-- Operator will be injected by handleFieldChange -->
+                </div>
+                <div class="value-container flex items-center flex-1">
+                    <!-- Value input will be injected by handleFieldChange -->
+                </div>
+                <button onclick="removeCondition(this)" class="text-gray-300 hover:text-red-500 ml-2 transition-colors flex-shrink-0">
+                    <i class="ph ph-minus-circle text-xl"></i>
+                </button>
+            `;
+            
+            container.appendChild(row);
+            // Manually trigger change to init operator and value
+            const select = row.querySelector('.field-select');
+            handleFieldChange(select, operator, value);
+            updatePreviewCount();
+        }
+
+        function removeCondition(btn) {
+            const row = btn.closest('.flex');
+            row.remove();
+            updatePreviewCount();
+        }
+
+        function handleFieldChange(select, savedOperator = '', savedValue = '') {
+            const row = select.closest('.flex');
+            const operatorContainer = row.querySelector('.operator-container');
+            const valueContainer = row.querySelector('.value-container');
+            const field = select.value;
+
+            let operatorHtml = '';
+            let valueHtml = '';
+
+            // Helper to generate simple select
+            const createSelect = (options, current) => `
+                <select class="w-full bg-white border border-gray-200 rounded-lg text-sm px-3 py-1.5 outline-none focus:border-blue-500 transition-all">
+                    ${options.map(o => `<option value="${o}" ${current === o ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>
+            `;
+
+            // Field configurations
+            const configs = {
+                '累计消费金额': { type: 'number', operators: ['大于', '小于', '等于'], default: '10000' },
+                '消费次数': { type: 'number', operators: ['大于', '小于', '等于'], default: '3' },
+                '平均客单价': { type: 'number', operators: ['大于', '小于', '等于'], default: '500' },
+                '最后到店日期': { type: 'date', operators: ['在之后', '在之前'], default: '2024-01-01' },
+                '客户类别': { type: 'select', options: ['宴会客户', '包厢客户', '两者都是'], operator: '等于' },
+                '性别': { type: 'select', options: ['男', '女', '未知'], operator: '等于' },
+                '渠道来源': { type: 'select', options: ['线上咨询', '大众点评', '转介绍', '自然进店', '团购平台'], operator: '等于' },
+                '所属门店': { type: 'select', options: ['东珀云宴(总店)', '东珀云宴(湖滨店)', '东珀云宴(旗舰店)'], operator: '等于' },
+                '偏好宴会类型': { type: 'select', options: ['婚宴', '宝宝宴', '商务宴', '生日宴', '其它'], operator: '包含' },
+                '人格标签': { type: 'select', options: ['追求性价比', '高标准', '犹豫不决', 'HR型', '社交达人'], operator: '等于' },
+                '消费偏好': { type: 'select', options: ['环境控', '菜品控', '服务控', '价格敏感'], operator: '包含' },
+                '生命周期阶段': { type: 'select', options: ['新客', '活跃客', '沉默客', '流失客'], operator: '等于' },
+                '商机阶段': { type: 'select', options: ['线索期', '跟进中', '待签约', '已成交', '已输单'], operator: '等于' },
+                '是否有未结订单': { type: 'select', options: ['是', '否'], operator: '等于' }
+            };
+
+            const config = configs[field];
+
+            if (config.type === 'number' || config.type === 'date') {
+                operatorHtml = `
+                    <select class="bg-white border border-gray-200 rounded-lg text-sm px-3 py-1.5 outline-none focus:border-blue-500 transition-all">
+                        ${config.operators.map(op => `<option value="${op}" ${savedOperator === op ? 'selected' : ''}>${op}</option>`).join('')}
+                    </select>
+                `;
+                valueHtml = `<input type="${config.type}" value="${savedValue || config.default}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500 outline-none transition-all">`;
+            } else if (config.type === 'select') {
+                operatorHtml = `<span class="text-gray-400 text-sm px-2 font-medium">${config.operator}</span>`;
+                valueHtml = createSelect(config.options, savedValue || config.options[0]);
+            }
+
+            operatorContainer.innerHTML = operatorHtml;
+            valueContainer.innerHTML = valueHtml;
+            
+            // Add listeners to new inputs to trigger count update
+            const inputs = row.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                if (input !== select) {
+                    input.addEventListener('change', updatePreviewCount);
+                }
+            });
+        }
+
+        function updatePreviewCount() {
+            const countSpan = document.querySelector('#createModal .text-lg.font-bold');
+            if (!countSpan) return;
+            
+            // Simulate calculation based on number of conditions
+            const container = document.getElementById('conditionContainer');
+            const conditionCount = container.children.length;
+            
+            // Mock logic: more conditions = fewer people
+            let baseCount = 2500;
+            if (conditionCount === 0) baseCount = 5420;
+            else if (conditionCount === 1) baseCount = 1280;
+            else if (conditionCount === 2) baseCount = 456;
+            else if (conditionCount === 3) baseCount = 124;
+            else baseCount = Math.max(12, 85 - (conditionCount * 10));
+
+            // Animate count change
+            let current = parseInt(countSpan.innerText) || 0;
+            const target = baseCount;
+            const duration = 400;
+            const startTime = performance.now();
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const value = Math.floor(current + (target - current) * progress);
+                countSpan.innerText = value;
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.add('hidden');
+        }
+
+        function openMembersModal(groupName) {
+            document.getElementById('membersModalTitle').innerText = groupName + ' - 成员列表';
+            document.getElementById('membersModal').classList.remove('hidden');
+        }
+
+        function closeMembersModal() {
+            document.getElementById('membersModal').classList.add('hidden');
+        }
+
+        function openMarketingModal(groupName) {
+            document.getElementById('marketingModalGroup').innerText = '针对「' + groupName + '」群体';
+            document.getElementById('marketingModal').classList.remove('hidden');
+        }
+
+        function closeMarketingModal() {
+            document.getElementById('marketingModal').classList.add('hidden');
+        }
+
+        function sendMarketing() {
+            const btn = event.currentTarget;
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph ph-circle-notch animate-spin mr-2"></i> 发送中...';
+            
+            setTimeout(() => {
+                alert('营销信息已成功加入发送队列！');
+                closeMarketingModal();
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }, 1500);
+        }
+
+        function saveGroup() {
+            const btn = event.currentTarget;
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph ph-circle-notch animate-spin mr-2"></i> 保存中...';
+            
+            setTimeout(() => {
+                alert('客户分群创建成功！');
+                closeCreateModal();
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                
+                // Optional: Clear conditions for next time
+                document.getElementById('conditionContainer').innerHTML = '';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

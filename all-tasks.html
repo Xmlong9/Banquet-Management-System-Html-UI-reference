@@ -93,10 +93,21 @@
                         <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-leads"></i>
                     </button>
                     <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
-                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">公海池</a>
-                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">线索客资</a>
-                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">销售机会</a>
-                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">商机复盘池</a>
+                        <a href="all-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            全部客资
+                        </a>
+                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            公海池
+                        </a>
+                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            线索客资
+                        </a>
+                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            销售机会
+                        </a>
+                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            商机复盘池
+                        </a>
                     </div>
                 </div>
 
@@ -133,6 +144,57 @@
                     <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
                     <span class="text-[15px]">客户回访</span>
                 </a>
+
+                <!-- 营销管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-marketing', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-megaphone text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">营销管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-marketing"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-marketing" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="coupon-types.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            优惠券种类管理
+                        </a>
+                        <a href="customer-groups.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            自定义群体管理
+                        </a>
+                        <a href="marketing-activities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            营销活动管理
+                        </a>
+                        <a href="coupon-packages.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            券包管理
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 财务管理 (带二级菜单) -->
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-finance', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-wallet text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">财务管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-finance"></i>
+                    </button>
+                    
+                    <!-- 二级菜单列表 -->
+                    <div id="submenu-finance" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="consumption-entry.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            客到消费金额录入
+                        </a>
+                        <a href="deposit-details.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            定金明细查询
+                        </a>
+                        <a href="sms-recharge.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            短信充值
+                        </a>
+                    </div>
+                </div>
                 
                 <!-- AI销售训练 -->
                 <div class="mt-2" id="nav-ai-sales">
@@ -173,9 +235,16 @@
                         <i class="ph-bold ph-arrow-left text-lg"></i>
                     </a>
                     <h2 class="text-lg font-bold text-gray-900">任务中心</h2>
-                    <div class="ml-4 flex items-center bg-gray-100 p-1 rounded-lg">
-                        <button class="px-3 py-1 bg-white text-gray-800 text-[13px] font-bold rounded shadow-sm">我的任务</button>
-                        <button class="px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium transition-colors">团队任务</button>
+                    
+                    <!-- Role Switcher for Demo -->
+                    <div class="ml-6 flex items-center bg-gray-100/80 p-1 rounded-xl border border-gray-200 shadow-inner">
+                        <button onclick="switchRole('manager')" id="role-manager" class="role-tab px-4 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-blue-600 shadow-sm">销售经理</button>
+                        <button onclick="switchRole('sales')" id="role-sales" class="role-tab px-4 py-1 text-[11px] font-bold text-gray-500 hover:text-gray-700 transition-all">普通销售</button>
+                    </div>
+
+                    <div id="task-scope-toggle" class="ml-4 flex items-center bg-gray-100 p-1 rounded-lg">
+                        <button onclick="switchTaskScope('my')" id="scope-my" class="px-3 py-1 bg-white text-gray-800 text-[13px] font-bold rounded shadow-sm transition-all">我的任务</button>
+                        <button onclick="switchTaskScope('team')" id="scope-team" class="px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium transition-colors transition-all">团队任务</button>
                     </div>
                 </div>
                 
@@ -188,7 +257,7 @@
                         <i class="ph ph-bell text-xl"></i>
                     </button>
                     <div class="w-px h-6 bg-gray-200 mx-1"></div>
-                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center transition-colors shadow-sm shadow-blue-200">
+                    <button onclick="openNewTaskModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center transition-colors shadow-sm shadow-blue-200">
                         <i class="ph-bold ph-plus mr-1.5"></i>新建任务
                     </button>
                 </div>
@@ -244,7 +313,7 @@
                         <div class="flex-1 overflow-y-auto space-y-3 hide-scrollbar pb-2">
                             
                             <!-- Task Card 1 -->
-                            <div onclick="openTaskDetail()" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
+                            <div onclick="openTaskDetail()" data-owner="me" class="task-item bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-red-500 rounded-l-xl"></div>
                                 <div class="flex justify-between items-start mb-2.5 pl-2">
                                     <div class="flex space-x-1.5">
@@ -261,19 +330,36 @@
                                         <div class="flex items-center text-[11px] text-red-500 font-medium bg-red-50 px-1.5 py-0.5 rounded">
                                             <i class="ph-bold ph-clock mr-1"></i>今日 10:00
                                         </div>
-                                        <div class="flex items-center text-[11px] text-gray-400" title="子任务">
-                                            <i class="ph-bold ph-list-checks mr-1"></i>0/2
-                                        </div>
-                                        <div class="flex items-center text-[11px] text-gray-400" title="评论">
-                                            <i class="ph-bold ph-chat-circle mr-1"></i>1
-                                        </div>
                                     </div>
                                     <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[10px] font-bold border border-white shadow-sm ring-2 ring-gray-50" title="张伟">张</div>
                                 </div>
                             </div>
 
+                            <!-- Task Card 1 (Team Example) -->
+                            <div onclick="openTaskDetail()" data-owner="team" class="task-item bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-400 rounded-l-xl"></div>
+                                <div class="flex justify-between items-start mb-2.5 pl-2">
+                                    <div class="flex space-x-1.5">
+                                        <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">团队</span>
+                                        <span class="text-[10px] font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">客资分配</span>
+                                    </div>
+                                    <button class="text-gray-300 hover:text-emerald-500 transition-colors" title="标记完成"><i class="ph-fill ph-check-circle text-[20px]"></i></button>
+                                </div>
+                                <h4 class="text-[14px] font-bold text-gray-900 mb-1.5 leading-snug pl-2">协助陈芳处理大客户签约</h4>
+                                <p class="text-[12px] text-gray-500 mb-4 line-clamp-2 pl-2">陈芳名下的王总有意向签大单，需要店助协助审核合同条款并申请额外折扣。</p>
+                                
+                                <div class="flex items-center justify-between border-t border-gray-50 pt-3 pl-2">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex items-center text-[11px] text-gray-500 font-medium">
+                                            <i class="ph-bold ph-clock mr-1"></i>今日 14:00
+                                        </div>
+                                    </div>
+                                    <div class="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-[10px] font-bold border border-white shadow-sm ring-2 ring-gray-50" title="陈芳">陈</div>
+                                </div>
+                            </div>
+
                             <!-- Task Card 2 -->
-                            <div onclick="openTaskDetail()" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
+                            <div onclick="openTaskDetail()" data-owner="me" class="task-item bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-orange-400 rounded-l-xl"></div>
                                 <div class="flex justify-between items-start mb-2.5 pl-2">
                                     <div class="flex space-x-1.5">
@@ -295,7 +381,7 @@
                             </div>
 
                             <!-- Task Card 3 -->
-                            <div onclick="openTaskDetail()" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
+                            <div onclick="openTaskDetail()" data-owner="me" class="task-item bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-gray-300 rounded-l-xl"></div>
                                 <div class="flex justify-between items-start mb-2.5 pl-2">
                                     <div class="flex space-x-1.5">
@@ -329,7 +415,7 @@
                         <div class="flex-1 overflow-y-auto space-y-3 hide-scrollbar pb-2">
                             
                             <!-- Task Card 4 -->
-                            <div onclick="openTaskDetail()" class="bg-white p-4 rounded-xl border border-blue-200 shadow-md task-card-hover cursor-pointer relative overflow-hidden group">
+                            <div onclick="openTaskDetail()" data-owner="me" class="task-item bg-white p-4 rounded-xl border border-blue-200 shadow-md task-card-hover cursor-pointer relative overflow-hidden group">
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500 rounded-l-xl"></div>
                                 <div class="flex justify-between items-start mb-2.5 pl-2">
                                     <div class="flex space-x-1.5">
@@ -361,7 +447,7 @@
                             </div>
 
                             <!-- Task Card 5 -->
-                            <div onclick="openTaskDetail()" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
+                            <div onclick="openTaskDetail()" data-owner="me" class="task-item bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-purple-400 rounded-l-xl"></div>
                                 <div class="flex justify-between items-start mb-2.5 pl-2">
                                     <div class="flex space-x-1.5">
@@ -400,7 +486,7 @@
                         </div>
                         <div class="flex-1 overflow-y-auto space-y-3 hide-scrollbar pb-2">
                             <!-- Task Card 6 -->
-                            <div onclick="openTaskDetail()" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
+                            <div onclick="openTaskDetail()" data-owner="me" class="task-item bg-white p-4 rounded-xl border border-gray-200 shadow-sm task-card-hover cursor-pointer relative group">
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-teal-400 rounded-l-xl"></div>
                                 <div class="flex justify-between items-start mb-2.5 pl-2">
                                     <div class="flex space-x-1.5">
@@ -433,7 +519,7 @@
                         <div class="flex-1 overflow-y-auto space-y-3 hide-scrollbar pb-2">
                             
                             <!-- Completed Task Card -->
-                            <div class="bg-gray-100 p-4 rounded-xl border border-gray-200 shadow-sm cursor-default">
+                            <div data-owner="me" class="task-item bg-gray-100 p-4 rounded-xl border border-gray-200 shadow-sm cursor-default">
                                 <div class="flex justify-between items-start mb-2">
                                     <span class="text-[10px] font-medium text-gray-500 bg-gray-200 px-1.5 py-0.5 rounded border border-gray-300">客资分配</span>
                                     <i class="ph-fill ph-check-circle text-emerald-500 text-[20px]"></i>
@@ -448,7 +534,7 @@
                             </div>
 
                             <!-- Completed Task Card -->
-                            <div class="bg-gray-100 p-4 rounded-xl border border-gray-200 shadow-sm cursor-default">
+                            <div data-owner="me" class="task-item bg-gray-100 p-4 rounded-xl border border-gray-200 shadow-sm cursor-default">
                                 <div class="flex justify-between items-start mb-2">
                                     <span class="text-[10px] font-medium text-gray-500 bg-gray-200 px-1.5 py-0.5 rounded border border-gray-300">客户沟通</span>
                                     <i class="ph-fill ph-check-circle text-emerald-500 text-[20px]"></i>
@@ -489,7 +575,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-50 text-[13px]">
                             <!-- List Item 1 -->
-                            <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openTaskDetail()">
+                            <tr class="task-item hover:bg-gray-50/50 transition-colors cursor-pointer group" data-owner="me" onclick="openTaskDetail()">
                                 <td class="py-3 px-6"><input type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"></td>
                                 <td class="py-3 px-4 font-medium text-gray-900 group-hover:text-blue-600 transition-colors">联系李女士确认看场地行程</td>
                                 <td class="py-3 px-4"><span class="flex items-center text-gray-700"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mr-2"></span>待处理</span></td>
@@ -498,7 +584,7 @@
                                 <td class="py-3 px-4"><div class="flex items-center"><div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[10px] font-bold mr-2">张</div>张伟</div></td>
                             </tr>
                             <!-- List Item 2 -->
-                            <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openTaskDetail()">
+                            <tr class="task-item hover:bg-gray-50/50 transition-colors cursor-pointer group" data-owner="me" onclick="openTaskDetail()">
                                 <td class="py-3 px-6"><input type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"></td>
                                 <td class="py-3 px-4 font-medium text-gray-900 group-hover:text-blue-600 transition-colors">跟进王先生定制菜单报价</td>
                                 <td class="py-3 px-4"><span class="flex items-center text-gray-700"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mr-2"></span>待处理</span></td>
@@ -507,7 +593,7 @@
                                 <td class="py-3 px-4"><div class="flex items-center"><div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[10px] font-bold mr-2">张</div>张伟</div></td>
                             </tr>
                             <!-- List Item 3 -->
-                            <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openTaskDetail()">
+                            <tr class="task-item hover:bg-gray-50/50 transition-colors cursor-pointer group" data-owner="me" onclick="openTaskDetail()">
                                 <td class="py-3 px-6"><input type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"></td>
                                 <td class="py-3 px-4 font-medium text-gray-900 group-hover:text-blue-600 transition-colors">本周新线索统一培育推送</td>
                                 <td class="py-3 px-4"><span class="flex items-center text-blue-700"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-2"></span>进行中</span></td>
@@ -516,7 +602,7 @@
                                 <td class="py-3 px-4"><div class="flex items-center"><div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[10px] font-bold mr-2">张</div>张伟</div></td>
                             </tr>
                             <!-- List Item 4 -->
-                            <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer group" onclick="openTaskDetail()">
+                            <tr class="task-item hover:bg-gray-50/50 transition-colors cursor-pointer group" data-owner="me" onclick="openTaskDetail()">
                                 <td class="py-3 px-6"><input type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer" checked></td>
                                 <td class="py-3 px-4 font-medium text-gray-400 line-through">分配今日新增的公海线索</td>
                                 <td class="py-3 px-4"><span class="flex items-center text-emerald-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2"></span>已完成</span></td>
@@ -721,6 +807,123 @@
                     </div>
                 </div>
             </div>
+
+            <!-- New Task Modal (Center Popup) -->
+            <div id="new-task-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center">
+                <!-- Backdrop -->
+                <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300" id="modal-backdrop" onclick="closeNewTaskModal()"></div>
+                
+                <!-- Modal Panel -->
+                <div class="relative w-[600px] bg-white rounded-[24px] shadow-2xl transform scale-95 opacity-0 transition-all duration-300 overflow-hidden" id="modal-panel">
+                    <!-- Modal Header -->
+                    <div class="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-white">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                                <i class="ph-fill ph-plus-circle text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-900">新建业务任务</h3>
+                                <p class="text-xs text-gray-500 font-medium mt-0.5">为客户或团队创建新的待办事项</p>
+                            </div>
+                        </div>
+                        <button onclick="closeNewTaskModal()" class="w-10 h-10 flex items-center justify-center rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                            <i class="ph ph-x text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="p-8 space-y-6 max-h-[70vh] overflow-y-auto hide-scrollbar">
+                        <!-- Task Title -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-700 flex items-center">
+                                <i class="ph-fill ph-text-t text-blue-500 mr-2"></i>任务标题 <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <input type="text" placeholder="例如：联系李女士确认看场地行程" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                        </div>
+
+                        <!-- Two Columns -->
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-gray-700 flex items-center">
+                                    <i class="ph-fill ph-tag text-purple-500 mr-2"></i>任务类型
+                                </label>
+                                <div class="space-y-2">
+                                    <select id="task-type-select" onchange="handleTaskTypeChange(this)" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none cursor-pointer">
+                                        <option value="客资跟进">客资跟进</option>
+                                        <option value="合同签约">合同签约</option>
+                                        <option value="定金确认">定金确认</option>
+                                        <option value="EO筹备">EO筹备</option>
+                                        <option value="内部事务">内部事务</option>
+                                        <option value="custom">自定义...</option>
+                                    </select>
+                                    <input type="text" id="custom-task-type" placeholder="输入自定义任务类型名称" class="hidden w-full px-4 py-3 bg-white border border-blue-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm">
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-gray-700 flex items-center">
+                                    <i class="ph-fill ph-flag text-red-500 mr-2"></i>优先级
+                                </label>
+                                <div class="flex bg-gray-50 p-1 rounded-xl border border-gray-200">
+                                    <button class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm transition-all">高</button>
+                                    <button class="flex-1 py-2 text-xs font-medium text-gray-500 hover:text-gray-700 transition-all">中</button>
+                                    <button class="flex-1 py-2 text-xs font-medium text-gray-500 hover:text-gray-700 transition-all">低</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date & Owner -->
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-gray-700 flex items-center">
+                                    <i class="ph-fill ph-calendar text-emerald-500 mr-2"></i>截止时间
+                                </label>
+                                <input type="datetime-local" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-gray-700 flex items-center">
+                                    <i class="ph-fill ph-user-circle text-blue-500 mr-2"></i>负责人
+                                </label>
+                                <div class="relative">
+                                    <div class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm flex items-center justify-between cursor-pointer hover:border-gray-300 transition-all">
+                                        <div class="flex items-center">
+                                            <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-[10px] font-bold mr-2">张</div>
+                                            <span>张伟 (自己)</span>
+                                        </div>
+                                        <i class="ph ph-caret-down text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Related Customer -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-700 flex items-center">
+                                <i class="ph-fill ph-users text-indigo-500 mr-2"></i>关联客户
+                            </label>
+                            <div class="relative">
+                                <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" placeholder="搜索客户姓名或手机号..." class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-700 flex items-center">
+                                <i class="ph-fill ph-text-align-left text-gray-400 mr-2"></i>详细描述
+                            </label>
+                            <textarea placeholder="输入任务的具体执行要求..." class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all min-h-[100px] resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="px-8 py-6 border-t border-gray-50 bg-gray-50/30 flex justify-end items-center space-x-4">
+                        <button onclick="closeNewTaskModal()" class="px-6 py-2.5 text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors">取消</button>
+                        <button onclick="closeNewTaskModal()" class="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200">
+                            确认创建
+                        </button>
+                    </div>
+                </div>
+            </div>
         </main>
 
     </div>
@@ -770,6 +973,49 @@
                 drawer.classList.add('hidden');
             }, 300);
         }
+
+        // 新建任务弹窗逻辑
+        function openNewTaskModal() {
+            const modal = document.getElementById('new-task-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const panel = document.getElementById('modal-panel');
+            
+            modal.classList.remove('hidden');
+            
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                backdrop.classList.add('opacity-100');
+                panel.classList.remove('scale-95', 'opacity-0');
+                panel.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeNewTaskModal() {
+            const modal = document.getElementById('new-task-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const panel = document.getElementById('modal-panel');
+            
+            backdrop.classList.remove('opacity-100');
+            backdrop.classList.add('opacity-0');
+            panel.classList.remove('scale-100', 'opacity-100');
+            panel.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 处理任务类型切换
+        function handleTaskTypeChange(select) {
+            const customInput = document.getElementById('custom-task-type');
+            if (select.value === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
         // 视图切换逻辑
         function switchView(viewName) {
             // 获取所有按钮和视图器
@@ -808,6 +1054,78 @@
                 viewCalendar.classList.add('flex');
             }
         }
+
+        // --- 角色与权限过滤逻辑 (新) ---
+        let currentRole = 'manager'; // 默认经理
+        let currentScope = 'my';    // 默认我的任务
+
+        function switchRole(role) {
+            currentRole = role;
+            
+            // 更新角色按钮样式
+            const tabs = document.querySelectorAll('.role-tab');
+            tabs.forEach(tab => {
+                if (tab.id === 'role-' + role) {
+                    tab.className = 'role-tab px-4 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-blue-600 shadow-sm';
+                } else {
+                    tab.className = 'role-tab px-4 py-1 text-[11px] font-bold text-gray-500 hover:text-gray-700 transition-all';
+                }
+            });
+
+            const scopeToggle = document.getElementById('task-scope-toggle');
+            if (role === 'sales') {
+                // 普通销售：强制切换到“我的任务”，并隐藏“团队任务”按钮
+                switchTaskScope('my');
+                document.getElementById('scope-team').classList.add('hidden');
+            } else {
+                // 销售经理：显示“团队任务”按钮
+                document.getElementById('scope-team').classList.remove('hidden');
+            }
+            
+            filterTasks();
+        }
+
+        function switchTaskScope(scope) {
+            currentScope = scope;
+            
+            // 更新切换按钮样式
+            const btnMy = document.getElementById('scope-my');
+            const btnTeam = document.getElementById('scope-team');
+            
+            if (scope === 'my') {
+                btnMy.className = 'px-3 py-1 bg-white text-gray-800 text-[13px] font-bold rounded shadow-sm transition-all';
+                btnTeam.className = 'px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium transition-colors transition-all';
+            } else {
+                btnTeam.className = 'px-3 py-1 bg-white text-gray-800 text-[13px] font-bold rounded shadow-sm transition-all';
+                btnMy.className = 'px-3 py-1 text-gray-500 hover:text-gray-800 text-[13px] font-medium transition-colors transition-all';
+            }
+            
+            filterTasks();
+        }
+
+        function filterTasks() {
+            const tasks = document.querySelectorAll('.task-item');
+            tasks.forEach(task => {
+                const owner = task.getAttribute('data-owner');
+                
+                if (currentScope === 'my') {
+                    // 只显示我的任务
+                    if (owner === 'me') {
+                        task.classList.remove('hidden');
+                    } else {
+                        task.classList.add('hidden');
+                    }
+                } else {
+                    // 团队任务：显示所有
+                    task.classList.remove('hidden');
+                }
+            });
+        }
+
+        // 初始化
+        window.onload = () => {
+            switchRole('manager');
+        };
     </script>
 </body>
 </html>

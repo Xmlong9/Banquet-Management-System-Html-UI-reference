@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>定金明细查询 - 旺客来</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F8F9FB;
+            padding: 16px;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03); }
+        .app-shadow { box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02); }
+
+        .menu-active {
+            background-color: #F0F4FF;
+            color: #3B82F6;
+        }
+        .menu-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 3px;
+            background-color: #3B82F6;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        }
+
+        /* 状态标签样式 */
+        .status-pill {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-received { background-color: #DCFCE7; color: #166534; }
+        .status-partial-refund { background-color: #FEF3C7; color: #92400E; }
+        .status-full-refund { background-color: #FEE2E2; color: #991B1B; }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+    <div class="bg-white w-full h-full rounded-[24px] app-shadow flex overflow-hidden border border-gray-100/50">
+
+        <!-- Sidebar -->
+        <aside class="w-[256px] bg-white border-r border-gray-100 flex flex-col h-full flex-shrink-0 z-20">
+            <div class="h-[72px] flex items-center px-6 border-b border-gray-50 mb-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-lg mr-3 flex items-center justify-center">
+                    <i class="ph-fill ph-storefront text-gray-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base leading-tight tracking-wide">旺客来</h1>
+                    <p class="text-xs text-blue-600 font-semibold tracking-wider mt-0.5">智能宴会专家</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto hide-scrollbar">
+                <a href="dashboard.html" class="text-gray-500 hover:bg-gray-50 hover:text-gray-900 relative flex items-center px-4 py-3 rounded-xl font-medium group transition-all">
+                    <i class="ph-fill ph-squares-four text-xl mr-3 "></i>
+                    <span class="text-[15px]">首页看板</span>
+                </a>
+                <a href="ai-assistant.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-robot text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">AI经营助手</span>
+                </a>
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-leads', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-waves text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">客资管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-leads"></i>
+                    </button>
+                    <div id="submenu-leads" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="all-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">全部客资</a>
+                        <a href="public-leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">公海池</a>
+                        <a href="leads.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">线索客资</a>
+                        <a href="opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">销售机会</a>
+                        <a href="lost-opportunities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">商机复盘池</a>
+                    </div>
+                </div>
+                <a href="schedule-board.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-calendar-blank text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">档期看板</span>
+                </a>
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-orders', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-file-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">订单管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-orders"></i>
+                    </button>
+                    <div id="submenu-orders" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="orders.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">订单列表</a>
+                        <a href="contracts.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">合同管理</a>
+                        <a href="deposits.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">定金管理</a>
+                    </div>
+                </div>
+                <a href="eo-preparation.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-clipboard-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">EO筹备</span>
+                </a>
+                <a href="banquet-execution.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-play-circle text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">宴会执行</span>
+                </a>
+                <a href="customer-feedback.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-star text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">客户回访</span>
+                </a>
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-marketing', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-megaphone text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">营销管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-marketing"></i>
+                    </button>
+                    <div id="submenu-marketing" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="coupon-types.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">优惠券种类管理</a>
+                        <a href="customer-groups.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">自定义群体管理</a>
+                        <a href="marketing-activities.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">营销活动管理</a>
+                        <a href="coupon-packages.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">券包管理</a>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <button onclick="toggleSubmenu('submenu-finance', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-blue-600 bg-blue-50/50 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-wallet text-xl mr-3 "></i>
+                            <span class="text-[15px]">财务管理</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-finance" style="transform: rotate(180deg);"></i>
+                    </button>
+                    <div id="submenu-finance" class="flex flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="consumption-entry.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">客到消费金额录入</a>
+                        <a href="deposit-details.html" class="flex items-center py-2 px-3 text-[14px] text-blue-600 bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1.5 before:h-1.5 before:bg-blue-500 before:rounded-full font-medium">定金明细查询</a>
+                        <a href="sms-recharge.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">短信充值</a>
+                    </div>
+                </div>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-storefront text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">门店管理</span>
+                </a>
+                <a href="#" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-users-three text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">团队管理</span>
+                </a>
+                <div class="mt-2" id="nav-ai-sales">
+                    <button onclick="toggleSubmenu('submenu-ai-sales', this)" class="w-full relative flex items-center justify-between px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all">
+                        <div class="flex items-center">
+                            <i class="ph-fill ph-headset text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                            <span class="text-[15px]">AI销售训练</span>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-gray-400 transition-transform duration-200" id="icon-submenu-ai-sales" style="transform: rotate(0deg);"></i>
+                    </button>
+                    <div id="submenu-ai-sales" class="hidden flex-col pl-11 pr-4 py-1 space-y-1 mt-1 transition-all duration-300">
+                        <a href="ai-sales-qa.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI销售质检
+                        </a>
+                        <a href="ai-simulation-training.html" class="flex items-center py-2 px-3 text-[14px] text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors relative before:content-[''] before:absolute before:left-[-11px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-gray-300 before:rounded-full hover:before:bg-blue-500">
+                            AI模拟训练
+                        </a>
+                    </div>
+                </div>
+                <div class="h-px bg-gray-100 my-2 mx-4"></div>
+                <a href="knowledge-base.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-book-open-text text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">知识库</span>
+                </a>
+                <a href="system-settings.html" class="relative flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium group transition-all mt-2">
+                    <i class="ph-fill ph-gear text-xl mr-3 text-gray-400 group-hover:text-gray-700"></i>
+                    <span class="text-[15px]">系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden">
+            <!-- Header -->
+            <header class="h-[72px] bg-white border-b border-gray-100 flex items-center justify-between px-8 flex-shrink-0 z-10">
+                <div class="flex items-center">
+                    <h2 class="text-xl font-bold text-gray-900">定金明细查询</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 text-gray-400 hover:text-gray-600"><i class="ph ph-bell text-xl"></i></button>
+                    <div class="flex items-center space-x-3 border-l pl-4">
+                        <div class="text-right">
+                            <p class="text-sm font-bold text-gray-900">财务主管</p>
+                            <p class="text-[10px] text-gray-400">杭州旗舰店</p>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">财</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-y-auto p-8 hide-scrollbar space-y-6">
+                
+                <!-- Summary Stats -->
+                <div class="grid grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-50">
+                        <p class="text-sm text-gray-500 font-medium mb-1">累计实收定金</p>
+                        <div class="flex items-end space-x-2">
+                            <h3 class="text-2xl font-bold text-gray-900">¥ 1,284,000</h3>
+                            <span class="text-xs text-emerald-500 font-bold mb-1">+12%</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-50">
+                        <p class="text-sm text-gray-500 font-medium mb-1">累计退还定金</p>
+                        <div class="flex items-end space-x-2">
+                            <h3 class="text-2xl font-bold text-gray-900">¥ 45,000</h3>
+                            <span class="text-xs text-red-500 font-bold mb-1">+5%</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-50">
+                        <p class="text-sm text-gray-500 font-medium mb-1">当前定金结余</p>
+                        <div class="flex items-end space-x-2">
+                            <h3 class="text-2xl font-bold text-blue-600">¥ 1,239,000</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-50">
+                        <p class="text-sm text-gray-500 font-medium mb-1">待核销定金单</p>
+                        <div class="flex items-end space-x-2">
+                            <h3 class="text-2xl font-bold text-orange-500">12 笔</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="bg-white p-4 rounded-2xl card-shadow border border-gray-50 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" placeholder="搜索客户姓名/手机号/编号..." class="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                        <select class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none">
+                            <option>全部支付方式</option>
+                            <option>现金</option>
+                            <option>转账</option>
+                            <option>扫码</option>
+                            <option>刷卡</option>
+                        </select>
+                        <select class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none">
+                            <option>全部状态</option>
+                            <option>已收</option>
+                            <option>部分退</option>
+                            <option>全退</option>
+                        </select>
+                        <input type="date" class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none">
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button class="flex items-center px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl text-sm font-medium transition-colors">
+                            <i class="ph ph-export mr-2"></i>导出明细
+                        </button>
+                        <button onclick="openCreateDepositModal()" class="gradient-bg text-white px-6 py-2 rounded-xl text-sm font-bold shadow-lg shadow-indigo-100">
+                            <i class="ph ph-plus-circle mr-2"></i>录入新定金
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="bg-white rounded-2xl card-shadow border border-gray-50 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-50/50 border-b border-gray-100">
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">收款编号/日期</th>
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">客户信息</th>
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">关联订单/宴会厅</th>
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">金额</th>
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">支付方式</th>
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">状态</th>
+                                <th class="px-6 py-4 text-[13px] font-bold text-gray-500 uppercase">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            <!-- Row 1 -->
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260601001</div>
+                                    <div class="text-[11px] text-gray-400 mt-0.5">2026-06-01 10:30</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">林婉儿</div>
+                                    <div class="text-[11px] text-gray-500">138****8888</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0089</div>
+                                    <div class="text-[11px] text-gray-400">万象厅 / 午宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 20,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00123</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-qr-code mr-2 text-emerald-500"></i>扫码支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-received">已收</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260601001')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Row 2 -->
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260530045</div>
+                                    <div class="text-[11px] text-gray-400">2026-05-30 15:20</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">陈志明</div>
+                                    <div class="text-[11px] text-gray-500">139****7777</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0078</div>
+                                    <div class="text-[11px] text-gray-400">如意厅 / 晚宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 10,000.00</div>
+                                    <div class="text-[11px] text-red-500 font-medium">已退 ¥ 2,000.00</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-bank mr-2 text-blue-500"></i>银行转账
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-partial-refund">部分退</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260530045')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-gray-400 cursor-not-allowed font-bold text-xs" disabled>退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Row 3 -->
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260528012</div>
+                                    <div class="text-[11px] text-gray-400">2026-05-28 09:15</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">王思聪</div>
+                                    <div class="text-[11px] text-gray-500">150****6666</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">-</div>
+                                    <div class="text-[11px] text-gray-400">未锁定档期</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 5,000.00</div>
+                                    <div class="text-[11px] text-gray-400">意向定金</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-money mr-2 text-orange-500"></i>现金支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-full-refund">全退</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260528012')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-gray-400 cursor-not-allowed font-bold text-xs" disabled>退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260601108</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-01 12:05</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">李雷</div>
+                                    <div class="text-[11px] text-gray-500">158****5566</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0112</div>
+                                    <div class="text-[11px] text-gray-400">百合厅 / 晚宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 30,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00188</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-credit-card mr-2 text-indigo-500"></i>刷卡支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-received">已收</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260601108')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260602003</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-02 09:40</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">张大伟</div>
+                                    <div class="text-[11px] text-gray-500">138****8888</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0094</div>
+                                    <div class="text-[11px] text-gray-400">金色大厅 / 午宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 8,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00191</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-qr-code mr-2 text-emerald-500"></i>扫码支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-received">已收</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260602003')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260603021</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-03 14:12</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">周女士</div>
+                                    <div class="text-[11px] text-gray-500">136****9900</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0103</div>
+                                    <div class="text-[11px] text-gray-400">牡丹亭(V08) / 晚宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 3,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00205</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-money mr-2 text-orange-500"></i>现金支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-received">已收</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260603021')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260605009</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-05 11:18</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">刘建国</div>
+                                    <div class="text-[11px] text-gray-500">137****1122</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0127</div>
+                                    <div class="text-[11px] text-gray-400">如意厅 / 午宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 12,000.00</div>
+                                    <div class="text-[11px] text-red-500 font-medium">已退 ¥ 4,000.00</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-bank mr-2 text-blue-500"></i>银行转账
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-partial-refund">部分退</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260605009')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-gray-400 cursor-not-allowed font-bold text-xs" disabled>退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260607014</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-07 16:55</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">赵敏</div>
+                                    <div class="text-[11px] text-gray-500">131****6622</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">-</div>
+                                    <div class="text-[11px] text-gray-400">意向定金 / 未锁定档期</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 2,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00231</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-qr-code mr-2 text-emerald-500"></i>扫码支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-received">已收</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260607014')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260612002</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-12 10:06</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">孙强</div>
+                                    <div class="text-[11px] text-gray-500">135****2211</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0140</div>
+                                    <div class="text-[11px] text-gray-400">万象厅 / 晚宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 50,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00288</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-bank mr-2 text-blue-500"></i>银行转账
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-received">已收</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260612002')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">DEP20260615007</div>
+                                    <div class="text-[11px] text-gray-400">2026-06-15 19:30</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">许薇</div>
+                                    <div class="text-[11px] text-gray-500">133****9090</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-700 font-medium">ORD-2026-0148</div>
+                                    <div class="text-[11px] text-gray-400">翡翠厅 / 晚宴</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-gray-900">¥ 15,000.00</div>
+                                    <div class="text-[11px] text-gray-400">收据号: REC00305</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="ph ph-qr-code mr-2 text-emerald-500"></i>扫码支付
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="status-pill status-full-refund">全退</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <button onclick="openDetailModal('DEP20260615007')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                                        <button class="text-gray-400 cursor-not-allowed font-bold text-xs" disabled>退款申请</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Pagination -->
+                    <div class="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between">
+                        <p class="text-xs text-gray-500 font-medium">显示 1 到 10 条，共 156 条记录</p>
+                        <div class="flex items-center space-x-2">
+                            <button class="p-2 bg-white border border-gray-200 rounded-lg text-gray-400 hover:bg-gray-50"><i class="ph ph-caret-left"></i></button>
+                            <button class="w-8 h-8 bg-blue-600 text-white rounded-lg text-xs font-bold">1</button>
+                            <button class="w-8 h-8 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-medium hover:bg-gray-50">2</button>
+                            <button class="w-8 h-8 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-medium hover:bg-gray-50">3</button>
+                            <button class="p-2 bg-white border border-gray-200 rounded-lg text-gray-400 hover:bg-gray-50"><i class="ph ph-caret-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="createDepositModal" class="fixed inset-0 z-[110] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCreateDepositModal()"></div>
+        <div class="relative bg-white w-full max-w-4xl h-[85vh] rounded-[32px] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between bg-white">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mr-4">
+                        <i class="ph-bold ph-plus-circle text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900">录入新定金</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">请确保金额、支付方式与凭证一致</p>
+                    </div>
+                </div>
+                <button onclick="closeCreateDepositModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-8 hide-scrollbar">
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="col-span-3 bg-gray-50 rounded-2xl p-5 border border-gray-100/50 flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">系统预分配收款编号</div>
+                            <div class="text-lg font-black text-gray-900" id="newDepositIdPreview">DEP20260618001</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">录入时间</div>
+                            <div class="text-sm font-bold text-gray-900" id="newDepositNow">2026-06-18 10:00</div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">所属门店</label>
+                        <select id="newDepositStore" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                            <option value="杭州旗舰店">杭州旗舰店</option>
+                            <option value="杭州湖滨店">杭州湖滨店</option>
+                            <option value="杭州总店">杭州总店</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">客户姓名</label>
+                        <input id="newDepositCustomerName" type="text" placeholder="例如：林婉儿" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">手机号</label>
+                        <input id="newDepositCustomerPhone" type="text" placeholder="例如：138****8888" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">关联订单</label>
+                        <input id="newDepositOrderId" type="text" placeholder="例如：ORD-2026-0089" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">宴会厅/餐次</label>
+                        <input id="newDepositVenueMeal" type="text" placeholder="例如：万象厅 / 午宴" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">定金性质</label>
+                        <select id="newDepositNature" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                            <option value="锁档定金 (不可退)">锁档定金 (不可退)</option>
+                            <option value="意向定金 (可退)">意向定金 (可退)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">定金金额</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-gray-400">¥</span>
+                            <input id="newDepositAmount" type="number" placeholder="例如：20000" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-8 pr-4 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                        </div>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">支付方式</label>
+                        <select id="newDepositPayMethod" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                            <option value="扫码支付">扫码支付</option>
+                            <option value="银行转账">银行转账</option>
+                            <option value="现金支付">现金支付</option>
+                            <option value="刷卡支付">刷卡支付</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">收据号/凭证号</label>
+                        <input id="newDepositReceiptNo" type="text" placeholder="例如：REC00123" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">支付流水号</label>
+                        <input id="newDepositPaySerial" type="text" placeholder="例如：4200002158..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">收款账户</label>
+                        <input id="newDepositAccount" type="text" placeholder="例如：工商银行(杭州分行 8898)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">状态</label>
+                        <select id="newDepositStatus" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                            <option value="已收">已收</option>
+                            <option value="部分退">部分退</option>
+                            <option value="全退">全退</option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-3">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">备注说明</label>
+                        <textarea id="newDepositRemark" rows="3" placeholder="例如：客户要求保留档期，后续确认桌数后再补尾款..." class="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"></textarea>
+                    </div>
+
+                    <div class="col-span-3">
+                        <label class="block text-[13px] font-bold text-gray-700 mb-2">上传凭证</label>
+                        <div class="border-2 border-dashed border-gray-200 rounded-2xl p-6 bg-gray-50 hover:bg-white hover:border-blue-300 transition-all cursor-pointer flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="ph ph-camera text-2xl text-gray-400"></i>
+                                <div class="text-[12px] text-gray-400 mt-2">上传支付截图/收据扫描件（Mock）</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
+                <button onclick="closeCreateDepositModal()" class="px-6 py-2.5 text-gray-500 font-bold rounded-xl hover:bg-gray-100 transition-all border border-gray-200 bg-white text-sm">
+                    取消
+                </button>
+                <button onclick="submitCreateDeposit()" id="newDepositSubmitBtn" class="gradient-bg text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-indigo-100 flex items-center">
+                    <i class="ph ph-check-circle mr-2"></i>
+                    确认录入
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Detail Modal -->
+    <div id="depositDetailModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeDetailModal()"></div>
+        <div class="relative bg-white w-full max-w-4xl h-[85vh] rounded-[32px] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200">
+            <!-- Header -->
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between bg-white relative z-10">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mr-4">
+                        <i class="ph-bold ph-receipt text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900" id="detailModalId">DEP20260601001</h3>
+                        <div class="flex items-center space-x-2 mt-0.5">
+                            <span class="status-pill status-received" id="detailStatus">已收</span>
+                            <span class="text-xs text-gray-400">录入时间：<span id="detailCreatedAt"></span>2026-06-01 10:30:45</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="打印凭证"><i class="ph ph-printer text-xl"></i></button>
+                    <button class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="导出PDF"><i class="ph ph-file-pdf text-xl"></i></button>
+                    <div class="w-px h-6 bg-gray-100 mx-1"></div>
+                    <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all"><i class="ph ph-x text-xl"></i></button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="flex-1 overflow-hidden flex">
+                <!-- Left: Info -->
+                <div class="flex-1 overflow-y-auto p-8 space-y-8 hide-scrollbar">
+                    <!-- Money Section -->
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="bg-gray-50 rounded-2xl p-5 border border-gray-100/50">
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">定金金额</p>
+                            <h4 class="text-2xl font-black text-gray-900" id="detailAmount">¥ 20,000.00</h4>
+                            <div class="mt-2 flex items-center text-[10px] text-emerald-600 font-bold" id="detailFundsHint">
+                                <i class="ph ph-check-circle mr-1"></i> 资金已确认到账
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-2xl p-5 border border-gray-100/50">
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">支付详情</p>
+                            <div class="flex items-center text-gray-900 font-bold text-sm" id="detailPayMethod">
+                                <i class="ph ph-qr-code mr-2 text-emerald-500 text-lg"></i>
+                                扫码支付
+                            </div>
+                            <p class="text-[10px] text-gray-400 mt-1">流水号: <span id="detailPaySerial">420000215820240601...</span></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-2xl p-5 border border-gray-100/50">
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">收款账户</p>
+                            <div class="flex items-center text-gray-900 font-bold text-sm" id="detailAccount">
+                                <i class="ph ph-bank mr-2 text-blue-500 text-lg"></i>
+                                工商银行 (杭州分行 8898)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Order Deep Details -->
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <h4 class="text-sm font-bold text-gray-900 flex items-center">
+                                <i class="ph ph-user-focus mr-2 text-blue-500"></i>
+                                客户与经办人
+                            </h4>
+                            <div class="bg-white border border-gray-100 rounded-2xl p-5 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">客户姓名</span>
+                                    <span class="text-sm font-bold text-gray-900" id="detailCustomerName">林婉儿</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">联系电话</span>
+                                    <span class="text-sm font-bold text-gray-900" id="detailCustomerPhone">138 8888 8888</span>
+                                </div>
+                                <div class="h-px bg-gray-50"></div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">销售顾问</span>
+                                    <span class="text-sm font-bold text-gray-900" id="detailSalesOwner">王美琳 (销售一部)</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">财务审核</span>
+                                    <span class="text-sm font-bold text-gray-900" id="detailFinanceOwner">陈经理 (财务主管)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="text-sm font-bold text-gray-900 flex items-center">
+                                <i class="ph ph-article mr-2 text-blue-500"></i>
+                                合同与档期
+                            </h4>
+                            <div class="bg-white border border-gray-100 rounded-2xl p-5 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">关联订单</span>
+                                    <a href="#" class="text-sm font-bold text-blue-600 hover:underline" id="detailOrderId">ORD-2026-0089</a>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">预定场地</span>
+                                    <span class="text-sm font-bold text-gray-900" id="detailVenue">万象厅 (主会场)</span>
+                                </div>
+                                <div class="h-px bg-gray-50"></div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">合同总额</span>
+                                    <span class="text-sm font-bold text-gray-900" id="detailContractAmount">¥ 158,000.00</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-400">定金性质</span>
+                                    <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[10px] font-bold border border-amber-100" id="detailDepositNature">锁档定金 (不可退)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Audit & Compliance -->
+                    <div class="space-y-4">
+                        <h4 class="text-sm font-bold text-gray-900 flex items-center">
+                            <i class="ph ph-shield-check mr-2 text-blue-500"></i>
+                            合规与审计
+                        </h4>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-blue-50/30 border border-blue-100 rounded-2xl p-4">
+                                <div class="flex items-center text-blue-700 font-bold text-xs mb-2">
+                                    <i class="ph ph-info mr-1.5"></i> 定金政策确认
+                                </div>
+                                <ul class="text-[11px] text-blue-600 space-y-1">
+                                    <li class="flex items-start"><span class="mr-1.5">•</span> 客户已签署《定金协议》电子版</li>
+                                    <li class="flex items-start"><span class="mr-1.5">•</span> 已告知违约金扣除标准 (70%)</li>
+                                    <li class="flex items-start"><span class="mr-1.5">•</span> 支付凭证与纸质收据编号已对齐</li>
+                                </ul>
+                            </div>
+                            <div class="bg-emerald-50/30 border border-emerald-100 rounded-2xl p-4">
+                                <div class="flex items-center text-emerald-700 font-bold text-xs mb-2">
+                                    <i class="ph ph-file-text mr-1.5"></i> 税务与发票
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center text-[11px]">
+                                        <span class="text-emerald-600/70">是否开票</span>
+                                        <span class="text-emerald-700 font-bold">暂未开票</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-[11px]">
+                                        <span class="text-emerald-600/70">预计税点</span>
+                                        <span class="text-emerald-700 font-bold">6%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Vouchers -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-gray-900 flex items-center">
+                                <i class="ph ph-image mr-2 text-blue-500"></i>
+                                多媒体凭证 (3)
+                            </h4>
+                            <button class="text-blue-600 text-[11px] font-bold hover:underline">批量下载</button>
+                        </div>
+                        <div class="flex space-x-4">
+                            <div class="group relative">
+                                <div class="w-28 h-28 bg-gray-100 rounded-xl overflow-hidden border border-gray-100">
+                                    <img src="https://images.unsplash.com/photo-1554224155-1696413575b8?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                                </div>
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center rounded-xl">
+                                    <i class="ph ph-eye text-white text-xl"></i>
+                                </div>
+                                <p class="text-[10px] text-gray-400 text-center mt-1">支付截图</p>
+                            </div>
+                            <div class="group relative">
+                                <div class="w-28 h-28 bg-gray-100 rounded-xl overflow-hidden border border-gray-100">
+                                    <img src="https://images.unsplash.com/photo-1586486855514-8c633cc6fd38?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                                </div>
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center rounded-xl">
+                                    <i class="ph ph-eye text-white text-xl"></i>
+                                </div>
+                                <p class="text-[10px] text-gray-400 text-center mt-1">纸质收据</p>
+                            </div>
+                            <div class="group relative">
+                                <div class="w-28 h-28 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-all cursor-pointer">
+                                    <i class="ph ph-plus text-2xl"></i>
+                                </div>
+                                <p class="text-[10px] text-gray-400 text-center mt-1">补录凭证</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div class="space-y-2">
+                        <h4 class="text-sm font-bold text-gray-900">备注说明</h4>
+                        <p class="text-sm text-gray-500 bg-gray-50 p-4 rounded-2xl border border-gray-100 leading-relaxed" id="detailRemark">
+                            客户通过微信转账支付首笔定金，用于锁定 2026-10-15 的万象厅档期。客户表示桌数可能在后期会有小幅调整（±2桌），已告知定金政策。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Timeline -->
+                <div class="w-[240px] bg-gray-50/30 border-l border-gray-100 p-6 overflow-y-auto hide-scrollbar">
+                    <h4 class="text-[12px] font-bold text-gray-400 uppercase tracking-wider mb-6">操作流水</h4>
+                    <div class="space-y-6 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-1 w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
+                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                            </div>
+                            <p class="text-xs font-bold text-gray-900">收款入账成功</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5">2026-06-01 10:30</p>
+                            <p class="text-[10px] text-gray-500 mt-1 italic">操作人：陈经理</p>
+                        </div>
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-1 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
+                                <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                            </div>
+                            <p class="text-xs font-bold text-gray-900">开具电子收据</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5">2026-06-01 10:32</p>
+                            <p class="text-[10px] text-gray-500 mt-1 italic">编号: REC00123</p>
+                        </div>
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-1 w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
+                                <div class="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                            </div>
+                            <p class="text-xs font-bold text-gray-500">录入新定金</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5">2026-06-01 10:28</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-6 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
+                <button class="text-red-600 text-sm font-bold flex items-center hover:bg-red-50 px-4 py-2 rounded-xl transition-all">
+                    <i class="ph ph-warning-circle mr-2"></i>
+                    作废此单
+                </button>
+                <div class="flex items-center space-x-3">
+                    <button onclick="closeDetailModal()" class="px-6 py-2.5 text-gray-500 font-bold rounded-xl hover:bg-gray-100 transition-all border border-gray-200 bg-white text-sm">
+                        返回列表
+                    </button>
+                    <button class="gradient-bg text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-indigo-100 flex items-center">
+                        <i class="ph ph-pencil-simple mr-2"></i>
+                        修改信息
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const depositRecords = {
+            DEP20260601001: {
+                id: 'DEP20260601001',
+                createdAt: '2026-06-01 10:30:45',
+                status: '已收',
+                amount: '¥ 20,000.00',
+                payMethod: '扫码支付',
+                paySerial: '420000215820240601...',
+                account: '工商银行 (杭州分行 8898)',
+                customerName: '林婉儿',
+                customerPhone: '138 8888 8888',
+                salesOwner: '王美琳 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0089',
+                venue: '万象厅 (主会场)',
+                contractAmount: '¥ 158,000.00',
+                depositNature: '锁档定金 (不可退)',
+                remark: '客户通过微信转账支付首笔定金，用于锁定 2026-10-15 的万象厅档期。客户表示桌数可能在后期会有小幅调整（±2桌），已告知定金政策。'
+            },
+            DEP20260530045: {
+                id: 'DEP20260530045',
+                createdAt: '2026-05-30 15:20:12',
+                status: '部分退',
+                amount: '¥ 10,000.00',
+                payMethod: '银行转账',
+                paySerial: 'TXN202605301520...',
+                account: '招商银行 (杭州分行 3021)',
+                customerName: '陈志明',
+                customerPhone: '139 7777 7777',
+                salesOwner: '周倩 (销售二部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0078',
+                venue: '如意厅 (晚宴)',
+                contractAmount: '¥ 98,000.00',
+                depositNature: '锁档定金 (不可退)',
+                remark: '客户因档期调整申请部分退还，已按协议处理，退还 ¥2,000.00。'
+            },
+            DEP20260528012: {
+                id: 'DEP20260528012',
+                createdAt: '2026-05-28 09:15:33',
+                status: '全退',
+                amount: '¥ 5,000.00',
+                payMethod: '现金支付',
+                paySerial: '-',
+                account: '现金收款 (前台)',
+                customerName: '王思聪',
+                customerPhone: '150 6666 6666',
+                salesOwner: '李静 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: '-',
+                venue: '未锁定档期',
+                contractAmount: '-',
+                depositNature: '意向定金 (可退)',
+                remark: '客户未最终锁档，意向定金已全额退还。'
+            },
+            DEP20260601108: {
+                id: 'DEP20260601108',
+                createdAt: '2026-06-01 12:05:10',
+                status: '已收',
+                amount: '¥ 30,000.00',
+                payMethod: '刷卡支付',
+                paySerial: 'POS202606011205...',
+                account: '建设银行 (杭州分行 1148)',
+                customerName: '李雷',
+                customerPhone: '158 5566 5566',
+                salesOwner: '王美琳 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0112',
+                venue: '百合厅 (晚宴)',
+                contractAmount: '¥ 428,000.00',
+                depositNature: '锁档定金 (不可退)',
+                remark: '客户刷卡支付锁档定金，已开具纸质收据。'
+            },
+            DEP20260602003: {
+                id: 'DEP20260602003',
+                createdAt: '2026-06-02 09:40:08',
+                status: '已收',
+                amount: '¥ 8,000.00',
+                payMethod: '扫码支付',
+                paySerial: '420000215820240602...',
+                account: '工商银行 (杭州分行 8898)',
+                customerName: '张大伟',
+                customerPhone: '138 8888 8888',
+                salesOwner: '王美琳 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0094',
+                venue: '金色大厅 (午宴)',
+                contractAmount: '¥ 158,000.00',
+                depositNature: '锁档定金 (不可退)',
+                remark: '客户补缴第二笔定金，用于确认桌数。'
+            },
+            DEP20260603021: {
+                id: 'DEP20260603021',
+                createdAt: '2026-06-03 14:12:50',
+                status: '已收',
+                amount: '¥ 3,000.00',
+                payMethod: '现金支付',
+                paySerial: '-',
+                account: '现金收款 (前台)',
+                customerName: '周女士',
+                customerPhone: '136 9900 9900',
+                salesOwner: '周倩 (销售二部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0103',
+                venue: '牡丹亭(V08) (晚宴)',
+                contractAmount: '¥ 48,000.00',
+                depositNature: '意向定金 (可退)',
+                remark: '包厢预定意向定金，客户要求保留包厢 48 小时。'
+            },
+            DEP20260605009: {
+                id: 'DEP20260605009',
+                createdAt: '2026-06-05 11:18:30',
+                status: '部分退',
+                amount: '¥ 12,000.00',
+                payMethod: '银行转账',
+                paySerial: 'TXN202606051118...',
+                account: '招商银行 (杭州分行 3021)',
+                customerName: '刘建国',
+                customerPhone: '137 1122 1122',
+                salesOwner: '李静 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0127',
+                venue: '如意厅 (午宴)',
+                contractAmount: '¥ 120,000.00',
+                depositNature: '锁档定金 (不可退)',
+                remark: '客户调整宴会规模，按协议退还部分定金。'
+            },
+            DEP20260607014: {
+                id: 'DEP20260607014',
+                createdAt: '2026-06-07 16:55:02',
+                status: '已收',
+                amount: '¥ 2,000.00',
+                payMethod: '扫码支付',
+                paySerial: '420000215820240607...',
+                account: '工商银行 (杭州分行 8898)',
+                customerName: '赵敏',
+                customerPhone: '131 6622 6622',
+                salesOwner: '周倩 (销售二部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: '-',
+                venue: '未锁定档期',
+                contractAmount: '-',
+                depositNature: '意向定金 (可退)',
+                remark: '客户线上咨询后支付意向定金，等待确认档期。'
+            },
+            DEP20260612002: {
+                id: 'DEP20260612002',
+                createdAt: '2026-06-12 10:06:40',
+                status: '已收',
+                amount: '¥ 50,000.00',
+                payMethod: '银行转账',
+                paySerial: 'TXN202606121006...',
+                account: '农业银行 (杭州分行 5602)',
+                customerName: '孙强',
+                customerPhone: '135 2211 2211',
+                salesOwner: '王美琳 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0140',
+                venue: '万象厅 (晚宴)',
+                contractAmount: '¥ 684,000.00',
+                depositNature: '锁档定金 (不可退)',
+                remark: '企业客户转账定金，已对公入账。'
+            },
+            DEP20260615007: {
+                id: 'DEP20260615007',
+                createdAt: '2026-06-15 19:30:18',
+                status: '全退',
+                amount: '¥ 15,000.00',
+                payMethod: '扫码支付',
+                paySerial: '420000215820240615...',
+                account: '工商银行 (杭州分行 8898)',
+                customerName: '许薇',
+                customerPhone: '133 9090 9090',
+                salesOwner: '李静 (销售一部)',
+                financeOwner: '陈经理 (财务主管)',
+                orderId: 'ORD-2026-0148',
+                venue: '翡翠厅 (晚宴)',
+                contractAmount: '¥ 228,000.00',
+                depositNature: '意向定金 (可退)',
+                remark: '客户因个人原因取消预定，意向定金已全额退还。'
+            }
+        };
+
+        function toggleSubmenu(id, el) {
+            const submenu = document.getElementById(id);
+            const icon = el.querySelector('.ph-caret-down');
+            if (submenu.classList.contains('hidden')) {
+                submenu.classList.remove('hidden');
+                submenu.classList.add('flex');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                submenu.classList.add('hidden');
+                submenu.classList.remove('flex');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function formatDateTime(date) {
+            return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+        }
+
+        function getStatusClass(status) {
+            if (status === '已收') return 'status-received';
+            if (status === '部分退') return 'status-partial-refund';
+            return 'status-full-refund';
+        }
+
+        function getPayIcon(method) {
+            if (method === '扫码支付') return { icon: 'ph-qr-code', color: 'text-emerald-500' };
+            if (method === '银行转账') return { icon: 'ph-bank', color: 'text-blue-500' };
+            if (method === '现金支付') return { icon: 'ph-money', color: 'text-orange-500' };
+            return { icon: 'ph-credit-card', color: 'text-indigo-500' };
+        }
+
+        function setDetailStatus(status) {
+            const el = document.getElementById('detailStatus');
+            el.classList.remove('status-received', 'status-partial-refund', 'status-full-refund');
+            el.classList.add(getStatusClass(status));
+            el.innerText = status;
+        }
+
+        function openDetailModal(id) {
+            const data = depositRecords[id] || depositRecords.DEP20260601001;
+            document.getElementById('detailModalId').innerText = data.id || id;
+            document.getElementById('detailCreatedAt').innerText = data.createdAt || '-';
+            document.getElementById('detailAmount').innerText = data.amount || '-';
+
+            const payIcon = getPayIcon(data.payMethod);
+            document.getElementById('detailPayMethod').innerHTML = `<i class="ph ${payIcon.icon} mr-2 ${payIcon.color} text-lg"></i>${data.payMethod || '-'}`;
+            document.getElementById('detailPaySerial').innerText = data.paySerial || '-';
+            document.getElementById('detailAccount').innerHTML = `<i class="ph ph-bank mr-2 text-blue-500 text-lg"></i>${data.account || '-'}`;
+
+            document.getElementById('detailCustomerName').innerText = data.customerName || '-';
+            document.getElementById('detailCustomerPhone').innerText = data.customerPhone || '-';
+            document.getElementById('detailSalesOwner').innerText = data.salesOwner || '-';
+            document.getElementById('detailFinanceOwner').innerText = data.financeOwner || '-';
+
+            document.getElementById('detailOrderId').innerText = data.orderId || '-';
+            document.getElementById('detailVenue').innerText = data.venue || '-';
+            document.getElementById('detailContractAmount').innerText = data.contractAmount || '-';
+            document.getElementById('detailDepositNature').innerText = data.depositNature || '-';
+            document.getElementById('detailRemark').innerText = data.remark || '';
+
+            setDetailStatus(data.status || '已收');
+
+            const hint = document.getElementById('detailFundsHint');
+            if (data.status === '已收') {
+                hint.className = 'mt-2 flex items-center text-[10px] text-emerald-600 font-bold';
+                hint.innerHTML = '<i class="ph ph-check-circle mr-1"></i> 资金已确认到账';
+            } else if (data.status === '部分退') {
+                hint.className = 'mt-2 flex items-center text-[10px] text-amber-600 font-bold';
+                hint.innerHTML = '<i class="ph ph-warning-circle mr-1"></i> 存在退款记录';
+            } else {
+                hint.className = 'mt-2 flex items-center text-[10px] text-red-600 font-bold';
+                hint.innerHTML = '<i class="ph ph-x-circle mr-1"></i> 已全额退还';
+            }
+
+            document.getElementById('depositDetailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('depositDetailModal').classList.add('hidden');
+        }
+
+        function nextDepositIdPreview() {
+            const now = new Date();
+            const datePart = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
+            const suffix = String(Math.floor(Math.random() * 900) + 100);
+            return `DEP${datePart}${suffix}`;
+        }
+
+        function openCreateDepositModal() {
+            const now = new Date();
+            document.getElementById('newDepositIdPreview').innerText = nextDepositIdPreview();
+            document.getElementById('newDepositNow').innerText = formatDateTime(now);
+            document.getElementById('createDepositModal').classList.remove('hidden');
+        }
+
+        function closeCreateDepositModal() {
+            document.getElementById('createDepositModal').classList.add('hidden');
+        }
+
+        function submitCreateDeposit() {
+            const btn = document.getElementById('newDepositSubmitBtn');
+            const original = btn.innerHTML;
+            const id = document.getElementById('newDepositIdPreview').innerText.trim();
+            const now = new Date();
+            const createdAt = `${formatDateTime(now)}:${pad2(now.getSeconds())}`;
+            const store = document.getElementById('newDepositStore').value.trim();
+            const customerName = document.getElementById('newDepositCustomerName').value.trim();
+            const customerPhone = document.getElementById('newDepositCustomerPhone').value.trim();
+            const orderId = document.getElementById('newDepositOrderId').value.trim() || '-';
+            const venueMeal = document.getElementById('newDepositVenueMeal').value.trim() || '未锁定档期';
+            const depositNature = document.getElementById('newDepositNature').value.trim();
+            const amountNumber = Number(document.getElementById('newDepositAmount').value);
+            const payMethod = document.getElementById('newDepositPayMethod').value.trim();
+            const receiptNo = document.getElementById('newDepositReceiptNo').value.trim();
+            const paySerial = document.getElementById('newDepositPaySerial').value.trim() || '-';
+            const account = document.getElementById('newDepositAccount').value.trim() || '工商银行 (杭州分行 8898)';
+            const status = document.getElementById('newDepositStatus').value.trim();
+            const remark = document.getElementById('newDepositRemark').value.trim();
+
+            if (!customerName || !amountNumber || amountNumber <= 0) {
+                alert('请填写客户姓名与定金金额（金额需大于0）。');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph ph-circle-notch animate-spin mr-2"></i> 正在保存...';
+
+            setTimeout(() => {
+                depositRecords[id] = {
+                    id,
+                    createdAt,
+                    status,
+                    amount: `¥ ${amountNumber.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    payMethod,
+                    paySerial,
+                    account,
+                    customerName,
+                    customerPhone: customerPhone || '-',
+                    salesOwner: '王美琳 (销售一部)',
+                    financeOwner: '陈经理 (财务主管)',
+                    orderId,
+                    venue: venueMeal,
+                    contractAmount: '-',
+                    depositNature,
+                    remark: remark || '—'
+                };
+
+                const tbody = document.querySelector('table tbody');
+                const statusClass = getStatusClass(status);
+                const payIcon = getPayIcon(payMethod);
+                const refundBtn = status === '已收'
+                    ? '<button class="text-orange-600 hover:text-orange-800 font-bold text-xs">退款申请</button>'
+                    : '<button class="text-gray-400 cursor-not-allowed font-bold text-xs" disabled>退款申请</button>';
+
+                const amountSub = receiptNo
+                    ? `<div class="text-[11px] text-gray-400">收据号: ${receiptNo}</div>`
+                    : '<div class="text-[11px] text-gray-400">收据号: -</div>';
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50/50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-gray-900">${id}</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">${formatDateTime(now)}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-gray-900">${customerName}</div>
+                        <div class="text-[11px] text-gray-500">${customerPhone || '-'}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-700 font-medium">${orderId}</div>
+                        <div class="text-[11px] text-gray-400">${venueMeal}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-gray-900">¥ ${amountNumber.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        ${amountSub}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="ph ${payIcon.icon} mr-2 ${payIcon.color}"></i>${payMethod}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="status-pill ${statusClass}">${status}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <button onclick="openDetailModal('${id}')" class="text-blue-600 hover:text-blue-800 font-bold text-xs">详情</button>
+                            ${refundBtn}
+                        </div>
+                    </td>
+                `;
+                tbody.insertBefore(row, tbody.firstChild);
+
+                closeCreateDepositModal();
+                btn.disabled = false;
+                btn.innerHTML = original;
+                alert('定金记录已录入（Mock）。');
+            }, 800);
+        }
+    </script>
+</body>
+</html>
